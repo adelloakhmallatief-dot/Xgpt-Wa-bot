@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.IBinder
 import android.os.Process
 import java.io.File
-import kotlin.concurrent.thread
 
 object NodeBridge {
     init {
@@ -38,7 +37,7 @@ class EngineService : Service() {
         showNotification()
         if (!started) {
             started = true
-            thread(name = "node", stackSize = 8L * 1024 * 1024) { runNode() }
+            Thread(null, { runNode() }, "node", 8L * 1024 * 1024).start()
         }
         return START_STICKY
     }
