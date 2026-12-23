@@ -1,0 +1,8 @@
+.gradle/
+build/
+libnode/
+node.zip
+*.db
+*.apk
+local.properties
+*.keystore
