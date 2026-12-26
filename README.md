@@ -1,4 +1,14 @@
-# XGPT WhatsApp (Tahap 1-3: Core System)
+# XGPT WhatsApp
+
+Bot WhatsApp self-hosted yang berjalan di HP Android.
+
+> Versi awal: baru dashboard dan mesin lokal. **Koneksi WhatsApp belum tersedia.**
+
+## Unduh APK (Android 8.0+)
+1. Buka [halaman Releases](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/releases).
+2. Di bagian **Assets**, ketuk file `.apk`.
+3. Buka file yang terunduh, lalu izinkan **Instal dari sumber tidak dikenal** jika diminta.
+4. Buka aplikasi, tekan **START**.
 
 ## Arsitektur
 - UI (proses utama) <-> Unix socket privat <-> Node.js (proses `:engine`, foreground service)
@@ -20,4 +30,4 @@
 - Matikan optimasi baterai untuk aplikasi ini di pengaturan HP agar tidak dimatikan sistem.
 
 ## Build
-Setiap push ke GitHub menjalankan build. Unduh APK dari tab Actions > Artifacts (`xgpt-apk`).
+Setiap push menjalankan build. Rilis baru terbit saat `versionName` di `app/build.gradle.kts` dinaikkan.
