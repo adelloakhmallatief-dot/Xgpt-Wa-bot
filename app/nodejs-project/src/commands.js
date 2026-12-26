@@ -7,7 +7,7 @@ const HELP = {
   ai: './ai <pesan> : tanya AI', brat: './brat <kata> : stiker teks. Kirim/balas foto dengan ./brat : stiker foto',
   toimg: 'balas stiker dengan ./toimg', antispam: './antispam on|off (admin grup)',
   antikudeta: './antikudeta on|off (pemilik/pembuat grup)', kuxdeta: './kuxdeta @admin | hapus @admin',
-  streak: './streak [kirim|terima|pulihkan|pengingat|photo]', oadmin: './oadmin on|off (pemilik)',
+  streak: './streak [kirim|terima|pulihkan|pengingat|photo|nama]', oadmin: './oadmin on|off (pemilik)',
 };
 const MENU = '🤖 *XGPT Menu*\n\n' + Object.entries(HELP).map(([k, v]) => `• *./${k}* : ${v.replace(`./${k} : `, '')}`).join('\n');
 
@@ -159,6 +159,13 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
           return await reply(args[0] === 'hapus' ? '✅ Admin tepercaya dihapus.' : '✅ Admin tepercaya ditambahkan.');
         }
         case 'streak': {
+          if (args[0] === 'nama') {
+            if (isGroup) return await reply('Di grup, nama grup diubah otomatis.');
+            if (!owner) return await reply('Hanya pemilik bot yang bisa mengatur nama kontak.');
+            const contact = jid.endsWith('@lid') ? msg.key.remoteJidAlt : jid;
+            await reply(streaks.setName(jid, rest.slice(4).trim(), contact ? bare(contact) : jid));
+            return await streaks.syncName(jid, sock);
+          }
           if (args[0] === 'photo') {
             const s = streaks.get(jid);
             if (s?.state !== 'active') return await reply('Belum ada streak aktif.');

@@ -108,6 +108,21 @@ async function say(who, text, extra) {
   assert.strictEqual(subject, 'Grup Santai 🔥1');
   assert.ok((await say('a@lid', './streak pengingat tambah 19:00'))[0].text.includes('19:00, 20:30, 21:30'));
 
+  // chat pribadi: nama kontak
+  const P = '628333@s.whatsapp.net';
+  const names = [];
+  sock.addOrEditContact = async (jid, c) => names.push(c.fullName);
+  const dm = async (fromMe, text) => {
+    time += 6000;
+    await handle({ key: { remoteJid: P, fromMe }, message: { conversation: text } }, sock);
+  };
+  await dm(true, './streak kirim');
+  await dm(false, './streak terima');
+  await dm(false, './streak nama Curang');
+  assert.strictEqual(names.length, 0);
+  await dm(true, './streak nama Budi Santoso');
+  assert.deepStrictEqual(names, ['Budi Santoso 🔥1']);
+
   await say('me', './oadmin on');
   assert.strictEqual((await say('a@lid', './ping')).length, 0);
   assert.strictEqual((await say('me', './ping'))[0].text, 'Pong 🏓');

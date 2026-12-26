@@ -91,23 +91,43 @@ function createStreaks({ store, log, now = Date.now }) {
     return 'Pakai: ./streak [kirim|terima|pulihkan|pengingat|photo]';
   }
 
-  /** Tampilkan "🔥N" di nama grup; bila tidak bisa (bot bukan admin), kirim lewat pesan. */
+  /** Chat pribadi: nama kontak dasar yang boleh diubah bot. */
+  function setName(jid, name, contact) {
+    const s = get(jid);
+    if (!s) return 'Mulai streak dulu: ./streak kirim';
+    const clean = name.replace(/\s*🔥\s*\d*$/u, '').trim().slice(0, 60);
+    if (!clean) return 'Pakai: ./streak nama Budi';
+    Object.assign(s, { name: clean, contact, shown: -1 });
+    put(jid, s);
+    return `✅ Nama kontak akan jadi "${clean} 🔥angka".`;
+  }
+
+  /** Tampilkan "🔥N" di nama grup atau kontak; bila tidak bisa, kirim lewat pesan. */
   async function syncName(jid, sock) {
-    const s = jid.endsWith('@g.us') && get(jid);
+    const s = get(jid);
     if (!s) return;
     const target = s.state === 'active' ? s.count : 0;
     if ((s.shown || 0) === target) return;
     s.shown = target; // dicatat dulu agar tidak diulang terus
     put(jid, s);
+    const tag = target ? ` 🔥${target}` : '';
+    const message = () => target && sock.sendMessage(jid, { text: `🔥 Streak ${target} hari` });
     try {
-      const { subject } = await sock.groupMetadata(jid);
-      const tag = target ? ` 🔥${target}` : '';
-      const base = subject.replace(/\s*🔥\s*\d+$/u, '');
-      // Nama grup maksimal 100 karakter.
-      await sock.groupUpdateSubject(jid, Array.from(base).slice(0, 90).join('') + tag);
+      if (jid.endsWith('@g.us')) {
+        const { subject } = await sock.groupMetadata(jid);
+        const base = subject.replace(/\s*🔥\s*\d+$/u, '');
+        // Nama grup maksimal 100 karakter.
+        await sock.groupUpdateSubject(jid, Array.from(base).slice(0, 90).join('') + tag);
+      } else if (s.name) {
+        const fullName = s.name + tag;
+        await sock.addOrEditContact(s.contact || jid,
+          { fullName, firstName: fullName, saveOnPrimaryAddressbook: true });
+      } else {
+        await message();
+      }
     } catch (e) {
-      log.error('Nama grup: ' + e.message);
-      if (target) await sock.sendMessage(jid, { text: `🔥 Streak ${target} hari` });
+      log.error('Nama streak: ' + e.message);
+      await message();
     }
   }
 
@@ -135,6 +155,6 @@ function createStreaks({ store, log, now = Date.now }) {
     }
   }
 
-  return { get, record, command, syncName, tick, active: () => Object.keys(all()) };
+  return { get, record, command, setName, syncName, tick, active: () => Object.keys(all()) };
 }
 module.exports = { createStreaks, quota, required, REMINDER };

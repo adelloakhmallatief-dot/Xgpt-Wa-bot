@@ -56,7 +56,8 @@ Salah ketik (misalnya `./bear`) akan dibalas dengan saran command.
 - Grup 2–4 anggota: minimal 2 orang aktif per 24 jam. Grup 5 orang atau lebih: minimal 3 orang.
 - Jatah pemulihan: 3 di awal, 5 untuk rekor 1–50 hari, lalu bertambah 2 tiap 50 hari.
 - Aktivitas saat bot mati tidak terhitung.
-- Nama grup otomatis ditambah `🔥N` (dihapus saat streak putus). Bila bot tidak diizinkan mengubah nama grup, angkanya dikirim lewat pesan. Nama anggota tidak bisa diubah.
+- Nama grup otomatis ditambah `🔥N` (dihapus saat streak putus). Bila bot tidak diizinkan mengubah nama grup, angkanya dikirim lewat pesan. Nama anggota grup tidak bisa diubah.
+- Chat pribadi: ketik `./streak nama Budi` (khusus pemilik) agar nama kontak menjadi `Budi 🔥N`. Tanpa itu, angkanya dikirim lewat pesan.
 
 ### Catatan
 - Antispam dan antikudeta butuh bot menjadi admin grup. Antikudeta tidak bisa menjamin pencegahan penuh.
