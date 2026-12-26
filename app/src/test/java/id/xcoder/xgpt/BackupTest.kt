@@ -29,6 +29,19 @@ class BackupTest {
         assertEquals(false, File(target, "lama.txt").exists())
     }
 
+    /** Kecocokan dengan versi Windows; file disiapkan oleh CI. */
+    @Test fun worksWithDesktop() {
+        val fromDesktop = System.getenv("XGPT_FROM_DESKTOP") ?: return
+        val target = folder.newFolder("x", "data")
+        assertEquals("sk-win", Backup.restore(File(fromDesktop).readBytes(), target, "password123").apiKey)
+        assertEquals("windows", File(target, "asal.txt").readText())
+
+        val source = folder.newFolder("y", "data")
+        File(source, "asal.txt").writeText("android")
+        File(System.getenv("XGPT_FROM_ANDROID")!!)
+            .writeBytes(Backup.create(source, Backup.Settings("sk-android", "m"), "password123"))
+    }
+
     @Test fun rejectsShortPasswordAndForeignFile() {
         val dir = folder.newFolder("data")
         assertThrows(IllegalArgumentException::class.java) { Backup.create(dir, Backup.Settings("", ""), "123") }

@@ -1,0 +1,20 @@
+{
+  "name": "xgpt-desktop",
+  "productName": "XGPT WhatsApp",
+  "version": "0.6.0",
+  "description": "Bot WhatsApp self-hosted untuk Windows",
+  "author": "XCoder",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": { "start": "node prepare.js && electron .", "dist": "node prepare.js && electron-builder --win --x64 --publish never" },
+  "dependencies": { "baileys": "7.3.1", "pino": "^9.6", "fflate": "^0.8.2" },
+  "devDependencies": { "electron": "44.13.3", "electron-builder": "26.18.1" },
+  "build": {
+    "appId": "id.xcoder.xgpt",
+    "asar": false,
+    "npmRebuild": false,
+    "files": ["*.js", "*.html", "engine/**/*", "!test/**", "!prepare.js"],
+    "win": { "target": "portable" },
+    "portable": { "artifactName": "XGPT-WhatsApp-${version}-windows.exe" }
+  }
+}

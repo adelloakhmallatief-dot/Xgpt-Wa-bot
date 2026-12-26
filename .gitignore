@@ -7,3 +7,5 @@ node.zip
 local.properties
 *.keystore
 node_modules/
+desktop/engine/
+desktop/dist/

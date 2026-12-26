@@ -2,7 +2,7 @@
 
 # 🤖 XGPT WhatsApp
 
-**Bot WhatsApp self-hosted yang berjalan langsung di HP Android. Tanpa VPS, tanpa hosting.**
+**Bot WhatsApp self-hosted yang berjalan langsung di HP Android atau PC Windows. Tanpa VPS, tanpa hosting.**
 
 [![Build](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/actions/workflows/build.yml/badge.svg)](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/actions/workflows/build.yml)
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
@@ -26,6 +26,13 @@
 7. Kirim `./menu` ke chat mana saja untuk mengetes.
 
 Agar bot tidak dimatikan sistem, nonaktifkan optimasi baterai untuk aplikasi ini.
+
+## 🖥️ Windows (10/11, 64-bit)
+1. Di [Releases](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/releases), unduh file `-windows.exe`.
+2. Jalankan langsung, tanpa instalasi. Bila muncul SmartScreen (aplikasi belum ditandatangani), pilih **More info > Run anyway**.
+3. Tekan **START**, lalu pairing nomor. PC harus tetap menyala.
+
+Mesin bot sama dengan versi Android, dan file cadangannya bisa saling dipakai.
 
 ## 💾 Cadangan data
 1. Tekan **EKSPOR DATA**, pilih lokasi, lalu buat password (minimal 8 karakter).

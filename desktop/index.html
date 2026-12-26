@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>XGPT WhatsApp</title>
+<style>
+  :root { --bg:#0f1117; --card:#181b24; --line:#272b36; --text:#e8eaf0; --dim:#8b91a3; --green:#25d366; }
+  * { box-sizing:border-box; margin:0; }
+  body { font:14px "Segoe UI",sans-serif; background:var(--bg); color:var(--text); height:100vh;
+    display:grid; grid-template-columns:220px 1fr; overflow:hidden; }
+  aside { background:var(--card); border-right:1px solid var(--line); padding:20px; display:flex; flex-direction:column; gap:8px; }
+  h1 { font-size:20px; } h2 { font-size:15px; margin-bottom:12px; }
+  main { padding:20px; overflow:auto; display:grid; grid-template-columns:1fr 1fr; gap:16px; align-content:start; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .wide { grid-column:1 / -1; }
+  button { font:inherit; font-weight:600; padding:9px 14px; border-radius:8px; border:1px solid var(--line);
+    background:#222633; color:var(--text); cursor:pointer; }
+  button.primary { background:var(--green); color:#062b14; border:0; }
+  input { font:inherit; width:100%; padding:9px 12px; margin-bottom:8px; border-radius:8px; border:1px solid var(--line);
+    background:var(--bg); color:var(--text); }
+  #state { font-size:24px; font-weight:700; margin:8px 0; color:var(--green); }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .stats b { display:block; font-size:28px; } .dim { color:var(--dim); font-size:13px; }
+  .account { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .code { font:700 26px Consolas,monospace; user-select:all; }
+  pre { font:12px Consolas,monospace; color:var(--dim); height:180px; overflow:auto; white-space:pre-wrap; }
+  #toast { position:fixed; right:20px; bottom:20px; background:#2b3040; padding:12px 18px; border-radius:8px; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>XGPT WhatsApp</h1>
+  <div id="state">OFFLINE</div>
+  <button class="primary" data-act="start">START</button>
+  <button data-act="pause">PAUSE</button>
+  <button data-act="resume">RESUME</button>
+  <button data-act="stop">STOP</button>
+  <p class="dim">Menutup jendela saat bot aktif hanya menyembunyikannya di tray. Keluar lewat ikon tray.</p>
+</aside>
+<main>
+  <section class="wide stats">
+    <div><b id="received">0</b><span class="dim">Pesan diterima</span></div>
+    <div><b id="commands">0</b><span class="dim">Command dijalankan</span></div>
+    <div><b id="groups">0</b><span class="dim">Grup dipantau</span></div>
+  </section>
+  <section>
+    <h2>Nomor WhatsApp</h2>
+    <input id="phone" placeholder="Contoh 628123456789">
+    <button class="primary" data-act="pair">Minta kode pairing</button>
+    <p class="dim">WhatsApp &gt; Perangkat tertaut &gt; Tautkan perangkat &gt; Tautkan dengan nomor telepon. Jangan bagikan kode.</p>
+    <div id="accounts"></div>
+  </section>
+  <section>
+    <h2>AI (OpenRouter)</h2>
+    <input id="key" type="password" placeholder="API key">
+    <input id="model" placeholder="Model">
+    <button data-act="save">Simpan</button>
+    <h2 style="margin-top:20px">Cadangan data</h2>
+    <input id="password" type="password" placeholder="Password, minimal 8 karakter">
+    <button data-act="export">Ekspor</button>
+    <button data-act="import">Impor</button>
+    <p class="dim">File yang sama bisa dipakai di Android dan Windows. Bot dihentikan dulu.</p>
+  </section>
+  <section class="wide"><h2>Log aktivitas</h2><pre id="logs">-</pre></section>
+</main>
+<div id="toast" hidden></div>
+<script src="ui.js"></script>
+</body>
+</html>
