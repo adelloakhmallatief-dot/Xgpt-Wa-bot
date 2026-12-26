@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.Process
 import java.io.File
+import java.util.zip.ZipInputStream
 
 object NodeBridge {
     init {
@@ -45,7 +46,7 @@ class EngineService : Service() {
     private fun runNode() {
         val project = File(filesDir, "nodejs-project")
         project.deleteRecursively() // kode saja; data ada di filesDir/data
-        copyAsset("nodejs-project", project)
+        unzipProject(project)
         NodeBridge.start(
             arrayOf("node", File(project, "main.js").path,
                 File(filesDir, "data").path, File(filesDir, SOCKET).path),
@@ -54,13 +55,17 @@ class EngineService : Service() {
         Process.killProcess(Process.myPid())
     }
 
-    private fun copyAsset(src: String, dst: File) {
-        val children = assets.list(src).orEmpty()
-        if (children.isEmpty()) {
-            dst.parentFile?.mkdirs()
-            assets.open(src).use { i -> dst.outputStream().use { i.copyTo(it) } }
-        } else {
-            children.forEach { copyAsset("$src/$it", File(dst, it)) }
+    private fun unzipProject(target: File) {
+        val root = target.canonicalPath + File.separator
+        ZipInputStream(assets.open("nodejs-project.zip")).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                val out = File(target, entry.name)
+                require(out.canonicalPath.startsWith(root))
+                if (entry.isDirectory) continue
+                out.parentFile?.mkdirs()
+                out.outputStream().use { zip.copyTo(it) }
+            }
         }
     }
 

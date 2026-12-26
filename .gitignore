@@ -6,3 +6,4 @@ node.zip
 *.apk
 local.properties
 *.keystore
+node_modules/

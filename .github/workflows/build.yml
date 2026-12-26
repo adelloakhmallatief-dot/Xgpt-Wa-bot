@@ -27,8 +27,17 @@ jobs:
           curl -fL -o node.zip "https://github.com/digidem/nodejs-mobile/releases/download/v${NODE_MOBILE}/nodejs-mobile-android-${NODE_MOBILE}.zip"
           mkdir -p app/libnode && unzip -q node.zip -d app/libnode
           ls app/libnode app/libnode/bin app/libnode/include
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Pasang dependensi mesin
+        working-directory: app/nodejs-project
+        run: npm install --omit=dev --omit=peer --ignore-scripts
       - name: Tes engine
-        run: node app/src/test/engine.test.js
+        run: |
+          node app/src/test/engine.test.js
+          node app/src/test/connection.test.js
+          cd app/nodejs-project && node -e "import('baileys').then(b => { if (typeof b.default !== 'function') process.exit(1); console.log('Baileys OK') })"
       - name: Build APK
         run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4

@@ -13,7 +13,7 @@
 </div>
 
 > [!IMPORTANT]
-> Proyek masih tahap awal. **Bot belum bisa tersambung ke WhatsApp.** Yang tersedia baru dashboard dan mesin lokal.
+> Proyek masih tahap awal. Pairing WhatsApp baru ditambahkan dan masih diuji. Gunakan nomor cadangan.
 
 ## 📲 Cara pasang
 
@@ -21,6 +21,9 @@
 2. Di bagian **Assets**, ketuk file `.apk`.
 3. Buka file yang terunduh, lalu izinkan **Instal dari sumber tidak dikenal** jika diminta.
 4. Buka aplikasi dan tekan **START**.
+5. Isi nomor WhatsApp, tekan **MINTA KODE PAIRING**.
+6. Di WhatsApp: **Perangkat tertaut > Tautkan perangkat > Tautkan dengan nomor telepon**, lalu masukkan kodenya.
+7. Kirim `/.ping` ke chat mana saja untuk mengetes.
 
 Agar bot tidak dimatikan sistem, nonaktifkan optimasi baterai untuk aplikasi ini.
 
@@ -31,8 +34,9 @@ Agar bot tidak dimatikan sistem, nonaktifkan optimasi baterai untuk aplikasi ini
 | Dashboard (START, PAUSE, RESUME, STOP, log) | ✅ Tersedia |
 | Mesin Node.js lokal | ✅ Tersedia |
 | Penyimpanan API key terenkripsi | ✅ Tersedia |
-| Login WhatsApp dengan Pairing Code | 🔜 Direncanakan |
-| Command `/.menu`, `/.ping`, dan lainnya | 🔜 Direncanakan |
+| Login WhatsApp dengan Pairing Code | 🧪 Uji coba |
+| Command `/.ping` | 🧪 Uji coba |
+| Command `/.menu` dan lainnya | 🔜 Direncanakan |
 | AI lewat OpenRouter | 🔜 Direncanakan |
 | Stiker | 🔜 Direncanakan |
 | Antispam dan antikudeta | 🔜 Direncanakan |
@@ -52,7 +56,7 @@ Node.js 24 (nodejs-mobile) ── SQLite
 |---|---|
 | `app/src/main/java/` | Dashboard, service, penyimpanan API key |
 | `app/src/main/cpp/` | Jembatan JNI ke Node.js |
-| `app/src/main/assets/nodejs-project/` | Mesin bot |
+| `app/nodejs-project/` | Mesin bot |
 | `app/src/test/` | Tes mesin |
 
 ## 🛠️ Build

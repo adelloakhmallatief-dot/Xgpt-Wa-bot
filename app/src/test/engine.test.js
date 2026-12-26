@@ -5,7 +5,7 @@ const os = require('os');
 const net = require('net');
 const path = require('path');
 
-const base = path.join(__dirname, '../main/assets/nodejs-project/src');
+const base = path.join(__dirname, '../../nodejs-project/src');
 const { openStore } = require(base + '/database');
 const { createLogger } = require(base + '/logging');
 const { createEngine } = require(base + '/engine');
@@ -15,7 +15,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xgpt-'));
 const log = createLogger();
 const store = openStore(dir);
 const sock = path.join(dir, 's.sock');
-const server = serve(sock, createEngine({ store, log }), log);
+const server = serve(sock, createEngine({ store, log, connection: { status: () => ({}) } }), log);
 
 const call = (cmd) => new Promise((resolve, reject) => {
   const c = net.connect(sock, () => c.write(JSON.stringify({ cmd }) + '\n'));

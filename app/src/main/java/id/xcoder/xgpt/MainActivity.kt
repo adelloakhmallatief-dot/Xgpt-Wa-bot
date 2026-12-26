@@ -2,6 +2,7 @@ package id.xcoder.xgpt
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
@@ -26,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var stats: TextView
     private lateinit var logs: TextView
+    private lateinit var pairing: TextView
 
     private val poll = object : Runnable {
         override fun run() {
@@ -59,6 +61,26 @@ class MainActivity : Activity() {
         button("RESUME") { send("resume") }
         button("STOP") {
             startService(Intent(this, EngineService::class.java).setAction(EngineService.ACTION_STOP))
+        }
+
+        text("Login WhatsApp", 17f)
+        val phone = EditText(this).apply {
+            hint = "Nomor WhatsApp, contoh 628123456789"
+            inputType = InputType.TYPE_CLASS_PHONE
+        }
+        root.addView(phone)
+        button("MINTA KODE PAIRING") {
+            send("pair", phone.text.toString())
+        }
+        pairing = text("", 28f).apply { setTextIsSelectable(true) }
+        text("WhatsApp > Perangkat tertaut > Tautkan perangkat > Tautkan dengan nomor telepon. " +
+            "Jangan bagikan kode ini.", 13f)
+        button("HAPUS SESSION") {
+            AlertDialog.Builder(this)
+                .setMessage("Hapus session WhatsApp? Kamu harus pairing ulang.")
+                .setPositiveButton("Hapus") { _, _ -> send("logout") }
+                .setNegativeButton("Batal", null)
+                .show()
         }
 
         val secrets = SecretStore(this)
@@ -103,18 +125,26 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun send(cmd: String) {
+    private fun send(cmd: String, phone: String? = null) {
         val path = File(filesDir, EngineService.SOCKET).path
         io.execute {
             val reply = runCatching {
                 LocalSocket().use { socket ->
                     socket.connect(LocalSocketAddress(path, LocalSocketAddress.Namespace.FILESYSTEM))
                     socket.soTimeout = 1500
-                    socket.outputStream.write((JSONObject().put("cmd", cmd).toString() + "\n").toByteArray())
+                    socket.outputStream.write((JSONObject().put("cmd", cmd).put("phone", phone).toString() + "\n").toByteArray())
                     JSONObject(socket.inputStream.bufferedReader().readLine())
                 }
             }.getOrNull()
-            ui.post { render(reply) }
+            ui.post {
+                val error = reply?.optString("error").orEmpty()
+                when {
+                    error.isNotEmpty() -> Toast.makeText(this, error, Toast.LENGTH_LONG).show()
+                    reply == null && cmd != "status" ->
+                        Toast.makeText(this, "Tekan START dulu", Toast.LENGTH_SHORT).show()
+                    else -> render(reply)
+                }
+            }
         }
     }
 
@@ -122,9 +152,11 @@ class MainActivity : Activity() {
         if (r == null) {
             status.text = "OFFLINE"
             stats.text = "Mesin belum berjalan"
+            pairing.text = ""
             return
         }
         status.text = r.optString("state")
+        pairing.text = r.optString("pairingCode")
         stats.text = "WhatsApp: ${r.optString("whatsapp")}\n" +
             "Pesan diterima: ${r.optInt("received")}\n" +
             "Command dijalankan: ${r.optInt("commands")}\n" +

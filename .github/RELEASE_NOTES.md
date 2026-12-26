@@ -1,5 +1,5 @@
-Versi awal untuk uji coba: dashboard dan mesin lokal. Koneksi WhatsApp belum tersedia.
+Versi uji coba: login WhatsApp dengan Pairing Code dan command `/.ping`.
 
-**Cara pasang (Android 8.0+):** ketuk file `.apk` di bagian Assets, buka, lalu izinkan instal dari sumber tidak dikenal.
+**Cara pasang (Android 8.0+):** hapus versi lama, ketuk file `.apk` di bagian Assets, buka, lalu izinkan instal dari sumber tidak dikenal.
 
-Ini APK debug. Untuk memasang versi berikutnya, hapus dulu versi lama.
+Baileys adalah library tidak resmi. Gunakan nomor cadangan.

@@ -3,7 +3,16 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Mesin Node.js + node_modules dikemas jadi satu zip (aapt membuang file berawalan "_").
+val zipNodeProject = tasks.register<Zip>("zipNodeProject") {
+    from("nodejs-project")
+    archiveFileName.set("nodejs-project.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("nodeAssets"))
+}
+tasks.named("preBuild") { dependsOn(zipNodeProject) }
+
 android {
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("nodeAssets"))
     namespace = "id.xcoder.xgpt"
     compileSdk = 35
     ndkVersion = "27.3.13750724"
@@ -12,8 +21,8 @@ android {
         applicationId = "id.xcoder.xgpt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared" } }
     }
