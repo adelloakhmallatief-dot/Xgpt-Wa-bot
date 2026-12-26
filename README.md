@@ -36,6 +36,7 @@ Agar bot tidak dimatikan sistem, nonaktifkan optimasi baterai untuk aplikasi ini
 | Penyimpanan API key terenkripsi | ✅ Tersedia |
 | Login WhatsApp dengan Pairing Code | 🧪 Uji coba |
 | Command `./ping` | 🧪 Uji coba |
+| `./oadmin on/off` (mode khusus pemilik) | 🧪 Uji coba |
 | Command `./menu` dan lainnya | 🔜 Direncanakan |
 | AI lewat OpenRouter | 🔜 Direncanakan |
 | Stiker | 🔜 Direncanakan |

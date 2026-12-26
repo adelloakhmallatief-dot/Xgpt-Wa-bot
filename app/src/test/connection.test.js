@@ -48,11 +48,26 @@ const closed = (code) => ({ connection: 'close', lastDisconnect: { error: { outp
   assert.strictEqual(sockets.length, 2);
 
   const data = { received: 0, commands: 0 };
-  const store = { get: (k, d) => data[k] ?? d, incr: (k) => { data[k] = (data[k] ?? 0) + 1; } };
+  const store = { get: (k, d) => data[k] ?? d, incr: (k) => { data[k] = (data[k] ?? 0) + 1; }, set: (k, v) => { data[k] = v; } };
   const sent = [];
   await createMessageHandler({ store, log })(
     { key: { remoteJid: 'a@s.whatsapp.net' }, message: { conversation: './ping' } },
     { sendMessage: async (j, m) => sent.push(m.text) });
   assert.deepStrictEqual([sent.length, data.received, data.commands], [1, 1, 1]);
+  const handle = createMessageHandler({ store, log });
+  const run = async (text, fromMe) => {
+    const out = [];
+    await handle({ key: { remoteJid: 'g@g.us', fromMe }, message: { conversation: text } },
+      { sendMessage: async (j, m) => out.push(m.text) });
+    return out.length;
+  };
+  assert.strictEqual(await run('./oadmin on', false), 0); // bukan pemilik
+  assert.strictEqual(await run('./oadmin', true), 1);
+  assert.strictEqual(data.ownerOnly, true);
+  assert.strictEqual(await run('./ping', false), 0);
+  assert.strictEqual(await run('./ping', true), 1);
+  assert.strictEqual(await run('./oadmin off', false), 0);
+  assert.strictEqual(await run('./oadmin off', true), 1);
+  assert.strictEqual(await run('./ping', false), 1);
   console.log('TES KONEKSI LULUS');
 })().catch((e) => { console.error(e); process.exit(1); });
