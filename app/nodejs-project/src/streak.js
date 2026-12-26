@@ -91,9 +91,30 @@ function createStreaks({ store, log, now = Date.now }) {
     return 'Pakai: ./streak [kirim|terima|pulihkan|pengingat|photo]';
   }
 
-  /** Dipanggil tiap menit: kabar putus dan pengingat. */
+  /** Tampilkan "🔥N" di nama grup; bila tidak bisa (bot bukan admin), kirim lewat pesan. */
+  async function syncName(jid, sock) {
+    const s = jid.endsWith('@g.us') && get(jid);
+    if (!s) return;
+    const target = s.state === 'active' ? s.count : 0;
+    if ((s.shown || 0) === target) return;
+    s.shown = target; // dicatat dulu agar tidak diulang terus
+    put(jid, s);
+    try {
+      const { subject } = await sock.groupMetadata(jid);
+      const tag = target ? ` 🔥${target}` : '';
+      const base = subject.replace(/\s*🔥\s*\d+$/u, '');
+      // Nama grup maksimal 100 karakter.
+      await sock.groupUpdateSubject(jid, Array.from(base).slice(0, 90).join('') + tag);
+    } catch (e) {
+      log.error('Nama grup: ' + e.message);
+      if (target) await sock.sendMessage(jid, { text: `🔥 Streak ${target} hari` });
+    }
+  }
+
+  /** Dipanggil tiap menit: kabar putus, nama grup, dan pengingat. */
   async function tick(sock) {
     for (const jid of Object.keys(all())) {
+      await syncName(jid, sock);
       const s = get(jid);
       if (s.justBroke) {
         delete s.justBroke;
@@ -114,6 +135,6 @@ function createStreaks({ store, log, now = Date.now }) {
     }
   }
 
-  return { get, record, command, tick, active: () => Object.keys(all()) };
+  return { get, record, command, syncName, tick, active: () => Object.keys(all()) };
 }
 module.exports = { createStreaks, quota, required, REMINDER };

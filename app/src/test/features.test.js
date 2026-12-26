@@ -28,10 +28,12 @@ const people = [
   { id: 'bot@lid', admin: 'admin' }, { id: 'creator@lid', admin: 'superadmin' },
   { id: 'adm@lid', admin: 'admin' }, { id: 'a@lid' }, { id: 'b@lid' },
 ];
+let subject = 'Grup Santai';
 const sock = {
   user: { id: 'bot:3@s.whatsapp.net', lid: 'bot:3@lid' },
   sendMessage: async (jid, content) => sent.push(content),
-  groupMetadata: async () => ({ participants: people }),
+  groupMetadata: async () => ({ subject, participants: people }),
+  groupUpdateSubject: async (jid, name) => { subject = name; },
   groupParticipantsUpdate: async (jid, ids, action) => actions.push([action, ...ids]),
 };
 const media = { render: async (op) => Buffer.from(op) };
@@ -89,6 +91,7 @@ async function say(who, text, extra) {
   assert.strictEqual(streaks.get(G).count, 0);
   await say('adm@lid', 'hai');
   assert.strictEqual(streaks.get(G).count, 1);
+  assert.strictEqual(subject, 'Grup Santai 🔥1');
   assert.strictEqual((await say('a@lid', './streak photo'))[0].image.toString(), 'streak');
   time += 24 * HOUR; // jendela kedua, belum terpenuhi
   time = Date.parse('2026-01-02T13:31:00Z'); // 20:31 WIB
@@ -99,8 +102,10 @@ async function say(who, text, extra) {
   time += 48 * HOUR;
   await streaks.tick(sock);
   assert.strictEqual(streaks.get(G).state, 'broken');
+  assert.strictEqual(subject, 'Grup Santai');
   await say('a@lid', './streak pulihkan');
   assert.deepStrictEqual([streaks.get(G).state, streaks.get(G).count, streaks.get(G).used], ['active', 1, 1]);
+  assert.strictEqual(subject, 'Grup Santai 🔥1');
   assert.ok((await say('a@lid', './streak pengingat tambah 19:00'))[0].text.includes('19:00, 20:30, 21:30'));
 
   await say('me', './oadmin on');

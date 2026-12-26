@@ -49,6 +49,7 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
     if (streaks?.get(jid)) {
       const size = isGroup ? (await groups.get(sock, jid)).participants.length : 2;
       streaks.record(jid, sender, size);
+      await streaks.syncName(jid, sock);
     }
     const match = /^\.\/([a-z]+)(?:\s+([\s\S]*))?$/i.exec(text);
     if (paused || !match) return;
@@ -164,7 +165,8 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
             return await send({ image: await media.render('streak', { count: s.count }), caption: `🔥 ${s.count}` });
           }
           const size = isGroup ? (await groups.get(sock, jid)).participants.length : 2;
-          return await reply(streaks.command(jid, sender, args, size));
+          await reply(streaks.command(jid, sender, args, size));
+          return await streaks.syncName(jid, sock);
         }
       }
     } catch (e) {
