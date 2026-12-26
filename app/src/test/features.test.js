@@ -136,6 +136,12 @@ async function say(who, text, extra) {
   before = sent.length;
   await handle.protection.onParticipants({ id: G, author: 'adm@lid', participants: [{ id: 'c@lid' }], action: 'add' }, sock);
   assert.ok(sent[before].text.includes('@c'));
+  assert.ok((await say('a@lid', './welcome set curang'))[0].text.includes('tidak berwenang'));
+  await say('adm@lid', './welcome set Halo {nama}!\nSelamat di {grup}');
+  before = sent.length;
+  await handle.protection.onParticipants({ id: G, author: 'adm@lid', participants: [{ id: 'd@lid' }], action: 'add' }, sock);
+  assert.strictEqual(sent[before].text, 'Halo @d!\nSelamat di ' + subject);
+  assert.deepStrictEqual(sent[before].mentions, ['d@lid']);
   assert.ok((await say('adm@lid', './tagall rapat'))[0].mentions.length === 5);
   await say('a@lid', './ingatkan 1m minum');
   time += 61000;

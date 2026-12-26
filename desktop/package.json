@@ -1,7 +1,7 @@
 {
   "name": "xgpt-desktop",
   "productName": "XGPT WhatsApp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Bot WhatsApp self-hosted untuk Windows",
   "author": "XCoder",
   "license": "MIT",

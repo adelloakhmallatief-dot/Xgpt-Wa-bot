@@ -9,7 +9,7 @@ const HELP = {
   toimg: 'balas stiker dengan ./toimg', antispam: './antispam on|off (admin grup)',
   antikudeta: './antikudeta on|off (pemilik/pembuat grup)', kuxdeta: './kuxdeta @admin | hapus @admin',
   streak: './streak [kirim|terima|pulihkan|pengingat|photo|nama]', oadmin: './oadmin on|off (pemilik)',
-  antilink: './antilink on|off (admin grup)', welcome: './welcome on|off : sapa anggota masuk/keluar',
+  antilink: './antilink on|off (admin grup)', welcome: './welcome on|off|reset, atau ./welcome set <pesan> (pakai {nama} dan {grup})',
   tagall: './tagall <pesan> (admin grup)', leaderboard: 'peringkat anggota paling rajin jaga streak',
   polling: './polling Tanya | A | B', pilih: './pilih A | B | C', dadu: 'lempar dadu',
   hitung: './hitung 12*(3+4)', ingatkan: './ingatkan 10m minum air (m menit, j jam, h hari)',
@@ -157,6 +157,18 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
           if (!isGroup) return await reply('Khusus grup.');
           if (!await moderator(name === 'antikudeta')) return await reply('Kamu tidak berwenang.');
           const cfg = protection.config(jid);
+          if (name === 'welcome' && args[0] === 'set') {
+            const custom = rest.slice(3).trim(); // huruf besar dan baris baru dipertahankan
+            if (!custom) return await reply(HELP.welcome);
+            Object.assign(cfg, { welcome: true, welcomeText: custom.slice(0, 1000) });
+            protection.save(jid, cfg);
+            return await reply('✅ Pesan sambutan disimpan dan welcome aktif.');
+          }
+          if (name === 'welcome' && args[0] === 'reset') {
+            delete cfg.welcomeText;
+            protection.save(jid, cfg);
+            return await reply('✅ Pesan sambutan kembali ke bawaan.');
+          }
           if (!['on', 'off'].includes(args[0])) return await reply(`${name}: ${cfg[name] ? 'aktif' : 'mati'}\n${HELP[name]}`);
           cfg[name] = args[0] === 'on';
           protection.save(jid, cfg);

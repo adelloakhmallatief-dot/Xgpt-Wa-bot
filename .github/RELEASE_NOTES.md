@@ -1,5 +1,5 @@
-**v1.0.0**: tampilan baru, ikon XGPT, nyala otomatis setelah HP restart, serta command baru: antilink, welcome, tagall, leaderboard, polling, pilih, dadu, hitung, ingatkan.
+**v1.0.1**: pesan sambutan bisa diatur sendiri dengan `./welcome set <pesan>` (pakai `{nama}` dan `{grup}`).
 
-Android: file `.apk` (hapus versi lama dulu; pakai Ekspor/Impor untuk memindahkan data). Windows: file `-windows.exe`.
+Android: file `.apk` (ekspor data dulu, hapus versi lama, lalu impor). Windows: file `-windows.exe`.
 
 Catatan: belum diuji penuh dengan akun WhatsApp asli. Baileys tidak resmi, gunakan nomor cadangan.

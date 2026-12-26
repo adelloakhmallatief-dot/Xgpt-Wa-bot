@@ -58,6 +58,7 @@ Semua fitur di bawah berstatus **uji coba**: lulus tes otomatis, tetapi belum di
 | `./streak pengingat` | Atur pengingat (default 20:30 dan 21:30 WIB) |
 | `./antilink on/off` | Hapus link dari yang bukan admin |
 | `./welcome on/off` | Sapa anggota masuk dan keluar |
+| `./welcome set <pesan>` | Pesan sambutan sendiri, bisa pakai `{nama}` dan `{grup}` (`reset` untuk bawaan) |
 | `./tagall <pesan>` | Tag semua anggota (admin) |
 | `./leaderboard` | Peringkat paling rajin jaga streak |
 | `./polling`, `./pilih`, `./dadu`, `./hitung`, `./ingatkan` | Alat dan hiburan |

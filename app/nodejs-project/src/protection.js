@@ -84,7 +84,13 @@ function createProtection({ store, log, groups, peers = () => [], now = Date.now
       const who = event.participants.map((x) => (typeof x === 'string' ? x : x.id));
       const names = who.map((x) => '@' + x.split('@')[0]).join(' ');
       const { subject } = await groups.get(sock, jid);
-      const text = event.action === 'add' ? `👋 Selamat datang ${names} di *${subject}*!` : `👋 Sampai jumpa ${names}.`;
+      let text = `👋 Sampai jumpa ${names}.`;
+      if (event.action === 'add') {
+        const custom = cfg.welcomeText;
+        text = (custom || '👋 Selamat datang {nama} di *{grup}*!')
+          .replace(/\{nama\}/gi, () => names).replace(/\{grup\}/gi, () => subject);
+        if (custom && !/\{nama\}/i.test(custom)) text = `${names}\n${text}`; // anggota baru tetap di-tag
+      }
       await sock.sendMessage(jid, { text, mentions: who });
     }
     if (!cfg.antikudeta || event.action !== 'demote') return;
