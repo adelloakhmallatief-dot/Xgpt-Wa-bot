@@ -51,7 +51,7 @@ const closed = (code) => ({ connection: 'close', lastDisconnect: { error: { outp
   const store = { get: (k, d) => data[k] ?? d, incr: (k) => { data[k] = (data[k] ?? 0) + 1; } };
   const sent = [];
   await createMessageHandler({ store, log })(
-    { key: { remoteJid: 'a@s.whatsapp.net' }, message: { conversation: '/.ping' } },
+    { key: { remoteJid: 'a@s.whatsapp.net' }, message: { conversation: './ping' } },
     { sendMessage: async (j, m) => sent.push(m.text) });
   assert.deepStrictEqual([sent.length, data.received, data.commands], [1, 1, 1]);
   console.log('TES KONEKSI LULUS');

@@ -23,7 +23,7 @@
 4. Buka aplikasi dan tekan **START**.
 5. Isi nomor WhatsApp, tekan **MINTA KODE PAIRING**.
 6. Di WhatsApp: **Perangkat tertaut > Tautkan perangkat > Tautkan dengan nomor telepon**, lalu masukkan kodenya.
-7. Kirim `/.ping` ke chat mana saja untuk mengetes.
+7. Kirim `./ping` ke chat mana saja untuk mengetes.
 
 Agar bot tidak dimatikan sistem, nonaktifkan optimasi baterai untuk aplikasi ini.
 
@@ -35,8 +35,8 @@ Agar bot tidak dimatikan sistem, nonaktifkan optimasi baterai untuk aplikasi ini
 | Mesin Node.js lokal | ✅ Tersedia |
 | Penyimpanan API key terenkripsi | ✅ Tersedia |
 | Login WhatsApp dengan Pairing Code | 🧪 Uji coba |
-| Command `/.ping` | 🧪 Uji coba |
-| Command `/.menu` dan lainnya | 🔜 Direncanakan |
+| Command `./ping` | 🧪 Uji coba |
+| Command `./menu` dan lainnya | 🔜 Direncanakan |
 | AI lewat OpenRouter | 🔜 Direncanakan |
 | Stiker | 🔜 Direncanakan |
 | Antispam dan antikudeta | 🔜 Direncanakan |
