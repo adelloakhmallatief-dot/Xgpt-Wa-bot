@@ -29,7 +29,7 @@ jobs:
           curl -fL -o node.zip "https://github.com/digidem/nodejs-mobile/releases/download/v${NODE_MOBILE}/nodejs-mobile-android-${NODE_MOBILE}.zip"
           mkdir -p app/libnode && unzip -q node.zip -d app/libnode
           (cd app/nodejs-project && npm install --omit=dev --omit=peer --ignore-scripts)
-          gradle assembleDebug -Pemu
+          gradle assembleDebug -Pemu --stacktrace
       - name: Aktifkan KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
