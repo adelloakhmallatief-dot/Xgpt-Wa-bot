@@ -1,6 +1,7 @@
 'use strict';
 const { unwrap, textOf, contextOf, bare, idsOf, overlaps, find, createGroups } = require('./wa');
 const { createProtection } = require('./protection');
+const { calculate, options, duration } = require('./fun');
 
 const HELP = {
   menu: 'daftar command', help: './help <command>', ping: 'cek bot hidup', info: 'info bot',
@@ -8,8 +9,22 @@ const HELP = {
   toimg: 'balas stiker dengan ./toimg', antispam: './antispam on|off (admin grup)',
   antikudeta: './antikudeta on|off (pemilik/pembuat grup)', kuxdeta: './kuxdeta @admin | hapus @admin',
   streak: './streak [kirim|terima|pulihkan|pengingat|photo|nama]', oadmin: './oadmin on|off (pemilik)',
+  antilink: './antilink on|off (admin grup)', welcome: './welcome on|off : sapa anggota masuk/keluar',
+  tagall: './tagall <pesan> (admin grup)', leaderboard: 'peringkat anggota paling rajin jaga streak',
+  polling: './polling Tanya | A | B', pilih: './pilih A | B | C', dadu: 'lempar dadu',
+  hitung: './hitung 12*(3+4)', ingatkan: './ingatkan 10m minum air (m menit, j jam, h hari)',
 };
-const MENU = '🤖 *XGPT Menu*\n\n' + Object.entries(HELP).map(([k, v]) => `• *./${k}* : ${v.replace(`./${k} : `, '')}`).join('\n');
+const SECTIONS = {
+  '✨ Umum': ['menu', 'help', 'ping', 'info'],
+  '🎨 AI & Stiker': ['ai', 'brat', 'toimg'],
+  '🔥 Streak': ['streak', 'leaderboard'],
+  '🛡️ Grup': ['antispam', 'antilink', 'antikudeta', 'kuxdeta', 'welcome', 'tagall'],
+  '🎲 Seru & Alat': ['polling', 'pilih', 'dadu', 'hitung', 'ingatkan'],
+  '🔒 Pemilik': ['oadmin'],
+};
+const MENU = '🤖 *XGPT WhatsApp*\n' + Object.entries(SECTIONS)
+  .map(([title, names]) => `\n*${title}*\n` + names.map((n) => `• ./${n}`).join('\n')).join('\n')
+  + '\n\nDetail: ./help <command>';
 
 function distance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -42,7 +57,7 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
     const sender = owner ? 'me' : bare(msg.key.participant || jid);
     const paused = store.get('paused', false);
     if (!owner) store.incr('received');
-    if (!paused && await protection.checkSpam(msg, sock)) return;
+    if (!paused && (await protection.checkSpam(msg, sock) || await protection.checkLink(msg, sock))) return;
 
     const m = unwrap(msg.message);
     const text = textOf(m);
@@ -76,7 +91,7 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
       if (guess) await reply(`Mungkin yang anda maksud *./${guess}*?`);
       return;
     }
-    if (!owner && ['ai', 'brat', 'toimg', 'streak'].includes(name)) {
+    if (!owner && ['ai', 'brat', 'toimg', 'streak', 'polling', 'pilih', 'dadu', 'hitung', 'ingatkan', 'leaderboard'].includes(name)) {
       if (now() - (cooldown.get(sender) || 0) < 5000) return;
       if (cooldown.size > 500) cooldown.clear();
       cooldown.set(sender, now());
@@ -136,7 +151,9 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
           return await send({ image: await media.render('toimg', { input }) });
         }
         case 'antispam':
-        case 'antikudeta': {
+        case 'antikudeta':
+        case 'antilink':
+        case 'welcome': {
           if (!isGroup) return await reply('Khusus grup.');
           if (!await moderator(name === 'antikudeta')) return await reply('Kamu tidak berwenang.');
           const cfg = protection.config(jid);
@@ -157,6 +174,47 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
           if (args[0] !== 'hapus') cfg.trusted.push(...new Set(ids));
           protection.save(jid, cfg);
           return await reply(args[0] === 'hapus' ? '✅ Admin tepercaya dihapus.' : '✅ Admin tepercaya ditambahkan.');
+        }
+        case 'tagall': {
+          if (!isGroup) return await reply('Khusus grup.');
+          if (!await moderator(false)) return await reply('Kamu tidak berwenang.');
+          if (now() - (cooldown.get('tag' + jid) || 0) < 60000) return await reply('Tunggu sebentar sebelum tagall lagi.');
+          cooldown.set('tag' + jid, now());
+          const ids = (await groups.get(sock, jid)).participants.slice(0, 256).map((p) => p.id);
+          return await send({ text: `📢 ${rest || 'Halo semua!'}\n\n` + ids.map((i) => '@' + i.split('@')[0]).join(' '), mentions: ids });
+        }
+        case 'leaderboard': {
+          const score = Object.entries(streaks.get(jid)?.score || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
+          if (!score.length) return await reply('Belum ada data. Mulai dengan ./streak kirim');
+          const me = bare(sock.user?.id);
+          const ids = score.map(([id]) => (id === 'me' ? me : id));
+          return await send({ text: '🏆 *Leaderboard Streak*\n' + score.map(([, n], i) =>
+            `${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} @${ids[i].split('@')[0]} : ${n} hari`).join('\n'), mentions: ids });
+        }
+        case 'polling': {
+          const [question, ...values] = options(rest);
+          const unique = [...new Set(values)].slice(0, 12);
+          if (unique.length < 2) return await reply(HELP.polling);
+          return await sock.sendMessage(jid, { poll: { name: question.slice(0, 200), values: unique, selectableCount: 1 } });
+        }
+        case 'pilih': {
+          const list = options(rest);
+          return await reply(list.length < 2 ? HELP.pilih : '🎯 Aku pilih: ' + list[Math.floor(Math.random() * list.length)]);
+        }
+        case 'dadu': return await reply('🎲 ' + (1 + Math.floor(Math.random() * 6)));
+        case 'hitung': {
+          const value = calculate(rest);
+          return await reply(value === null ? HELP.hitung : '🧮 ' + value);
+        }
+        case 'ingatkan': {
+          const [time, ...words] = rest.split(/\s+/);
+          const wait = duration(time);
+          if (!wait || !words.length) return await reply(HELP.ingatkan);
+          const list = store.get('timers', []);
+          if (list.filter((t) => t.sender === sender).length >= 5) return await reply('Maksimal 5 pengingat aktif.');
+          list.push({ jid, sender, at: now() + wait, text: words.join(' ').slice(0, 500) });
+          store.set('timers', list);
+          return await reply('⏰ Oke, nanti diingatkan.');
         }
         case 'streak': {
           if (args[0] === 'nama') {
@@ -181,6 +239,14 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
       await reply('Gagal menjalankan command: ' + e.message);
     }
   }
+  /** Dipanggil tiap menit. */
+  onMessage.remind = async (sock) => {
+    const list = store.get('timers', []);
+    const due = list.filter((t) => t.at <= now());
+    if (!due.length) return;
+    store.set('timers', list.filter((t) => t.at > now()));
+    for (const t of due) await sock.sendMessage(t.jid, { text: '⏰ Pengingat: ' + t.text });
+  };
   onMessage.protection = protection;
   return onMessage;
 }

@@ -20,7 +20,11 @@ function createStreaks({ store, log, now = Date.now }) {
   }
   function touch(s, sender) {
     if (s.state !== 'active') return;
-    if (!s.active.includes(sender)) s.active.push(sender);
+    if (!s.active.includes(sender)) {
+      s.active.push(sender);
+      s.score = s.score || {};
+      s.score[sender] = (s.score[sender] || 0) + 1; // hari aktif, untuk leaderboard
+    }
     if (!s.met && s.active.length >= s.need) {
       s.met = true; s.count++; s.clean++;
       s.best = Math.max(s.best, s.clean);

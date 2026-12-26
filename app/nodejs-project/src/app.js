@@ -16,7 +16,8 @@ function createApp({ dataDir, store, log, media }) {
     setup: ({ store, log, phone, peers }) => {
       const streaks = createStreaks({ store, log });
       const onMessage = createMessageHandler({ store, log, media, ai, streaks, phone, peers });
-      return { onMessage, onParticipants: onMessage.protection.onParticipants, streaks };
+      const tick = async (sock) => { await streaks.tick(sock); await onMessage.remind(sock); };
+      return { onMessage, onParticipants: onMessage.protection.onParticipants, streaks: { tick } };
     },
   });
   accounts.resume();

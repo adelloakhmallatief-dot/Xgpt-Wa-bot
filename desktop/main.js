@@ -141,7 +141,7 @@ else {
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     // Menutup jendela hanya menyembunyikan; bot tetap jalan di tray.
     win.on('close', (e) => { if (!quitting && engine) { e.preventDefault(); win.hide(); } else app.quit(); });
-    const icon = await app.getFileIcon(process.execPath).catch(() => nativeImage.createEmpty());
+    const icon = nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 32, height: 32 });
     tray = new Tray(icon);
     tray.setToolTip('XGPT WhatsApp');
     tray.setContextMenu(Menu.buildFromTemplate([

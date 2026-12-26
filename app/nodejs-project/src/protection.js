@@ -9,11 +9,11 @@ function createProtection({ store, log, groups, peers = () => [], now = Date.now
   const recent = new Map();
   const recoveries = new Map();
   const warned = new Map();
-  const config = (jid) => store.get('group:' + jid, { antispam: false, antikudeta: false, trusted: [] });
+  const config = (jid) => store.get('group:' + jid, { antispam: false, antikudeta: false, antilink: false, welcome: false, trusted: [] });
   const save = (jid, cfg) => {
     store.set('group:' + jid, cfg);
     const list = store.get('protected', []).filter((x) => x !== jid);
-    if (cfg.antispam || cfg.antikudeta) list.push(jid);
+    if (cfg.antispam || cfg.antikudeta || cfg.antilink || cfg.welcome) list.push(jid);
     store.set('protected', list);
   };
 
@@ -22,6 +22,24 @@ function createProtection({ store, log, groups, peers = () => [], now = Date.now
     if (m.stickerMessage) return 's:' + Buffer.from(m.stickerMessage.fileSha256 || []).toString('base64');
     const text = textOf(m).toLowerCase().replace(/\s+/g, ' ');
     return text ? 't:' + text : null;
+  }
+
+  const LINK = /(https?:\/\/|www\.|chat\.whatsapp\.com\/|wa\.me\/|t\.me\/)\S+/i;
+
+  /** true bila pesan berisi link dari bukan admin dan antilink aktif. */
+  async function checkLink(msg, sock) {
+    const jid = msg.key.remoteJid;
+    const sender = msg.key.participant;
+    if (msg.key.fromMe || !jid.endsWith('@g.us') || !sender || !config(jid).antilink) return false;
+    if (!LINK.test(textOf(unwrap(msg.message)))) return false;
+    const meta = await groups.get(sock, jid);
+    const who = [sender, msg.key.participantAlt].filter(Boolean).map(bare);
+    if (find(meta, who)?.admin || overlaps(who, ours())) return false;
+    if (!find(meta, botIds(sock))?.admin) return false;
+    await sock.sendMessage(jid, { delete: msg.key });
+    await sock.sendMessage(jid, { text: '🔗 Link dihapus. Hanya admin yang boleh kirim link.' });
+    log.info('Antilink: 1 pesan dihapus');
+    return true;
   }
 
   /** true bila pesan ditangani sebagai spam. */
@@ -62,6 +80,13 @@ function createProtection({ store, log, groups, peers = () => [], now = Date.now
     const jid = event.id;
     groups.drop(jid);
     const cfg = config(jid);
+    if (cfg.welcome && (event.action === 'add' || event.action === 'remove')) {
+      const who = event.participants.map((x) => (typeof x === 'string' ? x : x.id));
+      const names = who.map((x) => '@' + x.split('@')[0]).join(' ');
+      const { subject } = await groups.get(sock, jid);
+      const text = event.action === 'add' ? `👋 Selamat datang ${names} di *${subject}*!` : `👋 Sampai jumpa ${names}.`;
+      await sock.sendMessage(jid, { text, mentions: who });
+    }
     if (!cfg.antikudeta || event.action !== 'demote') return;
     const meta = await groups.get(sock, jid);
     let actor = [event.author, event.authorPn].filter(Boolean).map(bare);
@@ -95,6 +120,6 @@ function createProtection({ store, log, groups, peers = () => [], now = Date.now
     log.info('Antikudeta: demosi terdeteksi');
   }
 
-  return { config, save, checkSpam, onParticipants };
+  return { config, save, checkLink, checkSpam, onParticipants };
 }
 module.exports = { createProtection };

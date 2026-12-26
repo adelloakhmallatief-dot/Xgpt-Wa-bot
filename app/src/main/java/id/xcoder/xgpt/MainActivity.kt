@@ -7,6 +7,13 @@ import android.content.Intent
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.net.Uri
+import android.widget.Switch
+import android.widget.ImageView
+import android.view.Gravity
+import android.provider.Settings
+import android.graphics.drawable.GradientDrawable
+import android.graphics.Typeface
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -44,75 +51,107 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(40, 40, 40, 40)
-        }
-        fun text(value: String, size: Float) = TextView(this).apply {
+    private val green = Color.rgb(37, 211, 102)
+    private val background = Color.rgb(15, 17, 23)
+    private val surface = Color.rgb(24, 27, 36)
+    private val dim = Color.rgb(139, 145, 163)
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun round(color: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(14).toFloat() }
+
+    private fun text(parent: LinearLayout, value: String, size: Float, color: Int = Color.WHITE) =
+        TextView(this).apply {
             text = value
             textSize = size
-            setPadding(0, 12, 0, 12)
-            root.addView(this)
+            setTextColor(color)
+            setPadding(0, dp(4), 0, dp(4))
+            parent.addView(this)
         }
-        fun button(label: String, action: () -> Unit) = root.addView(Button(this).apply {
-            text = label
-            setOnClickListener { action() }
-        })
 
-        text("XGPT WhatsApp", 24f)
-        status = text("OFFLINE", 20f)
-        stats = text("", 15f)
-        button("START") { startForegroundService(Intent(this, EngineService::class.java)) }
-        button("PAUSE") { send("pause") }
-        button("RESUME") { send("resume") }
-        button("STOP") {
+    private fun card(parent: LinearLayout, title: String?) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        this.background = round(surface)
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+        parent.addView(this, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        if (title != null) text(this, title, 16f).typeface = Typeface.DEFAULT_BOLD
+    }
+
+    private fun row(parent: LinearLayout) = LinearLayout(this).also { parent.addView(it) }
+
+    private fun button(parent: LinearLayout, label: String, primary: Boolean = false, action: () -> Unit) {
+        val view = Button(this).apply {
+            text = label
+            isAllCaps = false
+            setTextColor(if (primary) this@MainActivity.background else Color.WHITE)
+            this.background = round(if (primary) green else Color.rgb(38, 43, 56))
+            setOnClickListener { action() }
+        }
+        val horizontal = parent.orientation == LinearLayout.HORIZONTAL
+        parent.addView(view, LinearLayout.LayoutParams(if (horizontal) 0 else -1, dp(48), if (horizontal) 1f else 0f)
+            .apply { setMargins(dp(3), dp(6), dp(3), 0) })
+    }
+
+    private fun input(parent: LinearLayout, label: String, type: Int) = EditText(this).apply {
+        hint = label
+        inputType = type
+        setTextColor(Color.WHITE)
+        setHintTextColor(dim)
+        parent.addView(this)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = background
+        window.navigationBarColor = background
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(32))
+        }
+
+        val header = row(root).apply { gravity = Gravity.CENTER_VERTICAL }
+        header.addView(ImageView(this).apply { setImageResource(R.drawable.ic_logo) }, dp(56), dp(56))
+        val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        header.addView(titles)
+        text(titles, "XGPT WhatsApp", 22f).typeface = Typeface.DEFAULT_BOLD
+        text(titles, "v1.0.0 • bot di HP kamu", 13f, dim)
+
+        val control = card(root, null)
+        status = text(control, "OFFLINE", 28f, green).apply { typeface = Typeface.DEFAULT_BOLD }
+        val first = row(control)
+        button(first, "START", true) { startForegroundService(Intent(this, EngineService::class.java)) }
+        button(first, "STOP") {
             startService(Intent(this, EngineService::class.java).setAction(EngineService.ACTION_STOP))
         }
+        val second = row(control)
+        button(second, "PAUSE") { send("pause") }
+        button(second, "RESUME") { send("resume") }
+        val autoFile = File(filesDir, "autostart")
+        control.addView(Switch(this).apply {
+            text = "Nyala otomatis setelah HP restart"
+            setTextColor(Color.WHITE)
+            setPadding(0, dp(12), 0, 0)
+            isChecked = autoFile.exists()
+            setOnCheckedChangeListener { _, on -> if (on) autoFile.createNewFile() else autoFile.delete() }
+        })
+        button(control, "Matikan optimasi baterai") {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
 
-        text("Login WhatsApp", 17f)
-        val phone = EditText(this).apply {
-            hint = "Nomor WhatsApp, contoh 628123456789"
-            inputType = InputType.TYPE_CLASS_PHONE
-        }
-        root.addView(phone)
-        button("MINTA KODE PAIRING") {
-            send("pair", phone.text.toString())
-        }
-        text("WhatsApp > Perangkat tertaut > Tautkan perangkat > Tautkan dengan nomor telepon. " +
-            "Jangan bagikan kode ini. Bisa sampai 5 nomor: minta kode satu per satu.", 13f)
-        text("Nomor tertaut", 17f)
+        stats = text(card(root, "Statistik"), "Mesin belum berjalan", 16f)
+
+        val login = card(root, "Nomor WhatsApp")
+        val phone = input(login, "Contoh 628123456789", InputType.TYPE_CLASS_PHONE)
+        button(login, "Minta kode pairing", true) { send("pair", phone.text.toString()) }
+        text(login, "WhatsApp > Perangkat tertaut > Tautkan perangkat > Tautkan dengan nomor telepon. " +
+            "Jangan bagikan kode. Maksimal 5 nomor.", 13f, dim)
         accounts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(accounts)
-
-        text("Cadangan data", 17f)
-        text("Berisi nomor tertaut, pengaturan, streak, dan API key. Bot dihentikan dulu.", 13f)
-        button("EKSPOR DATA") {
-            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("application/octet-stream")
-                .putExtra(Intent.EXTRA_TITLE, "xgpt-cadangan.xgpt"), EXPORT)
-        }
-        button("IMPOR DATA") {
-            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("*/*"), IMPORT)
-        }
+        login.addView(accounts)
 
         val secrets = SecretStore(this)
-        val apiKey = EditText(this).apply {
-            hint = if (secrets.hasApiKey()) "API key tersimpan (isi untuk ganti)" else "OpenRouter API key"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        root.addView(apiKey)
-        val model = EditText(this).apply {
-            hint = "Model AI"
-            setText(secrets.model())
-            inputType = InputType.TYPE_CLASS_TEXT
-        }
-        root.addView(model)
-        button("SIMPAN PENGATURAN AI") {
+        val ai = card(root, "AI (OpenRouter)")
+        val apiKey = input(ai, if (secrets.hasApiKey()) "API key tersimpan (isi untuk ganti)" else "API key",
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        val model = input(ai, "Model AI", InputType.TYPE_CLASS_TEXT).apply { setText(secrets.model()) }
+        button(ai, "Simpan") {
             secrets.saveModel(model.text.toString().trim())
             val value = apiKey.text.toString().trim()
             if (value.isNotEmpty()) {
@@ -121,11 +160,27 @@ class MainActivity : Activity() {
             }
             Toast.makeText(this, "Tersimpan", Toast.LENGTH_SHORT).show()
         }
-        text("Log aktivitas", 17f)
-        logs = text("-", 12f)
+
+        val backup = card(root, "Cadangan data")
+        text(backup, "File terkunci password, bisa dipakai di Android dan Windows.", 13f, dim)
+        val buttons = row(backup)
+        button(buttons, "Ekspor") {
+            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/octet-stream")
+                .putExtra(Intent.EXTRA_TITLE, "xgpt-cadangan.xgpt"), EXPORT)
+        }
+        button(buttons, "Impor") {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*"), IMPORT)
+        }
+
+        logs = text(card(root, "Log aktivitas"), "-", 12f, dim).apply { typeface = Typeface.MONOSPACE }
 
         setContentView(ScrollView(this).apply {
             fitsSystemWindows = true
+            setBackgroundColor(this@MainActivity.background)
             addView(root)
         })
 
@@ -251,11 +306,13 @@ class MainActivity : Activity() {
             accounts.addView(TextView(this).apply {
                 text = "+$phone\n${item.optString("whatsapp")}"
                 textSize = 15f
+                setTextColor(Color.WHITE)
                 setPadding(0, 24, 0, 4)
             })
             if (code.isNotEmpty()) accounts.addView(TextView(this).apply {
                 text = code
-                textSize = 28f
+                textSize = 30f
+                setTextColor(green)
                 setTextIsSelectable(true)
             })
             accounts.addView(Button(this).apply {

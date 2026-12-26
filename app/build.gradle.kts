@@ -21,9 +21,12 @@ android {
         applicationId = "id.xcoder.xgpt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "0.6.0"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        versionCode = 11
+        versionName = "1.0.0"
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            if (project.hasProperty("emu")) abiFilters += "x86_64" // hanya untuk uji di emulator
+        }
         externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared" } }
     }
     externalNativeBuild {

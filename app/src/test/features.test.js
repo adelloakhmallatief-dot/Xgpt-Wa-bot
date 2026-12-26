@@ -123,6 +123,26 @@ async function say(who, text, extra) {
   await dm(true, './streak nama Budi Santoso');
   assert.deepStrictEqual(names, ['Budi Santoso 🔥1']);
 
+  // fitur v1.0.0
+  const { calculate, duration } = require(base + '/fun');
+  assert.deepStrictEqual([calculate('12*(3+4)'), calculate('1/0'), calculate('process.exit()')], [84, null, null]);
+  assert.deepStrictEqual([duration('10m'), duration('x')], [600000, null]);
+  assert.ok((await say('a@lid', './leaderboard'))[0].text.includes('Leaderboard'));
+  assert.strictEqual((await say('a@lid', './polling Makan? | Ya | Tidak'))[0].poll.values.length, 2);
+  await say('adm@lid', './antilink on');
+  assert.ok((await say('a@lid', 'cek https://contoh.com'))[0].delete);
+  assert.ok(!(await say('adm@lid', 'cek https://contoh.com')).some((x) => x.delete));
+  await say('adm@lid', './welcome on');
+  before = sent.length;
+  await handle.protection.onParticipants({ id: G, author: 'adm@lid', participants: [{ id: 'c@lid' }], action: 'add' }, sock);
+  assert.ok(sent[before].text.includes('@c'));
+  assert.ok((await say('adm@lid', './tagall rapat'))[0].mentions.length === 5);
+  await say('a@lid', './ingatkan 1m minum');
+  time += 61000;
+  before = sent.length;
+  await handle.remind(sock);
+  assert.ok(sent[before].text.includes('minum'));
+
   await say('me', './oadmin on');
   assert.strictEqual((await say('a@lid', './ping')).length, 0);
   assert.strictEqual((await say('me', './ping'))[0].text, 'Pong 🏓');

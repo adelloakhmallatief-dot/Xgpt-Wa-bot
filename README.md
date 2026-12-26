@@ -56,6 +56,11 @@ Semua fitur di bawah berstatus **uji coba**: lulus tes otomatis, tetapi belum di
 | `./kuxdeta @admin` | Tambah admin tepercaya (`hapus @admin` untuk mencabut) |
 | `./streak kirim/terima/pulihkan/photo` | Streak 🔥 |
 | `./streak pengingat` | Atur pengingat (default 20:30 dan 21:30 WIB) |
+| `./antilink on/off` | Hapus link dari yang bukan admin |
+| `./welcome on/off` | Sapa anggota masuk dan keluar |
+| `./tagall <pesan>` | Tag semua anggota (admin) |
+| `./leaderboard` | Peringkat paling rajin jaga streak |
+| `./polling`, `./pilih`, `./dadu`, `./hitung`, `./ingatkan` | Alat dan hiburan |
 | `./oadmin on/off` | Mode khusus pemilik |
 
 Salah ketik (misalnya `./bear`) akan dibalas dengan saran command.

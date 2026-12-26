@@ -1,5 +1,5 @@
-Baru: versi Windows (file `-windows.exe`); ekspor dan impor data (file terkunci password); streak chat pribadi bisa tampil di nama kontak (`./streak nama`); nama grup menampilkan 🔥 dan jumlah streak; bisa menautkan sampai 5 nomor dalam satu aplikasi. Semua command tersedia (uji coba): menu, AI, stiker brat, toimg, antispam, antikudeta, streak, oadmin. Ketik `./menu`.
+**v1.0.0**: tampilan baru, ikon XGPT, nyala otomatis setelah HP restart, serta command baru: antilink, welcome, tagall, leaderboard, polling, pilih, dadu, hitung, ingatkan.
 
-**Cara pasang (Android 8.0+):** hapus versi lama, ketuk file `.apk` di bagian Assets, buka, lalu izinkan instal dari sumber tidak dikenal. API key perlu diisi ulang.
+Android: file `.apk` (hapus versi lama dulu; pakai Ekspor/Impor untuk memindahkan data). Windows: file `-windows.exe`.
 
-Baileys adalah library tidak resmi. Gunakan nomor cadangan.
+Catatan: belum diuji penuh dengan akun WhatsApp asli. Baileys tidak resmi, gunakan nomor cadangan.
