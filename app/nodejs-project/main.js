@@ -4,7 +4,7 @@ const { openStore } = require('./src/database');
 const { createLogger } = require('./src/logging');
 const { createEngine } = require('./src/engine');
 const { serve } = require('./src/ipc');
-const { createConnection } = require('./src/connection');
+const { createAccounts } = require('./src/accounts');
 const { createMessageHandler } = require('./src/commands');
 const { createMedia } = require('./src/media');
 const { createAI } = require('./src/ai');
@@ -20,27 +20,23 @@ const media = createMedia({
   tmpDir: path.join(dataDir, 'tmp'),
   log,
 });
-const streaks = createStreaks({ store, log });
-const onMessage = createMessageHandler({
-  store, log, media, streaks, ai: createAI({ getConfig: media.getConfig }),
-});
-const connection = createConnection({
-  dir: path.join(dataDir, 'session'),
+const ai = createAI({ getConfig: media.getConfig });
+const accounts = createAccounts({
+  root: path.join(dataDir, 'sessions'),
+  store,
   log,
-  onMessage,
-  onParticipants: onMessage.protection.onParticipants,
+  setup: ({ store, log, phone, peers }) => {
+    const streaks = createStreaks({ store, log });
+    const onMessage = createMessageHandler({ store, log, media, ai, streaks, phone, peers });
+    return { onMessage, onParticipants: onMessage.protection.onParticipants, streaks };
+  },
 });
-const engine = createEngine({ store, log, connection });
+const engine = createEngine({ store, log, accounts });
 
 process.on('uncaughtException', (e) => log.error('uncaught: ' + e.message));
 process.on('unhandledRejection', (e) => log.error('rejection: ' + ((e && e.message) || e)));
 
 serve(socketPath, engine, log);
-connection.resume();
-setInterval(() => {
-  const sock = connection.socket();
-  if (sock && !store.get('paused', false)) {
-    streaks.tick(sock).catch((e) => log.error('Streak: ' + e.message));
-  }
-}, 60000);
+accounts.resume();
+setInterval(() => { if (!store.get('paused', false)) accounts.tick(); }, 60000);
 log.info('Engine aktif, Node ' + process.version);

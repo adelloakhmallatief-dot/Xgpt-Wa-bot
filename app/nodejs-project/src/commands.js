@@ -1,5 +1,5 @@
 'use strict';
-const { unwrap, textOf, contextOf, bare, idsOf, find, createGroups } = require('./wa');
+const { unwrap, textOf, contextOf, bare, idsOf, overlaps, find, createGroups } = require('./wa');
 const { createProtection } = require('./protection');
 
 const HELP = {
@@ -28,9 +28,9 @@ function suggest(name) {
   return best[1] <= 2 ? best[0] : null;
 }
 
-function createMessageHandler({ store, log, media, ai, streaks, protection, groups, now = Date.now }) {
+function createMessageHandler({ store, log, media, ai, streaks, protection, groups, phone = '', peers = () => [], now = Date.now }) {
   groups = groups || createGroups(now);
-  protection = protection || createProtection({ store, log, groups, now });
+  protection = protection || createProtection({ store, log, groups, peers, now });
   const cooldown = new Map();
   const started = now();
 
@@ -56,6 +56,17 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
     const rest = (match[2] || '').trim();
     const args = rest.toLowerCase().split(/\s+/).filter(Boolean);
     if (!owner && (name === 'oadmin' || store.get('ownerOnly', false))) return;
+    if (!owner && peers().length) {
+      const others = peers();
+      const from = [sender, bare(msg.key.participantAlt)].filter(Boolean);
+      // Command dari nomor lain milik aplikasi ini ditangani oleh nomor itu sendiri.
+      if (others.some((p) => overlaps(p.ids, from))) return;
+      // Di grup yang berisi beberapa nomor kita, cukup satu yang membalas.
+      if (isGroup) {
+        const meta = await groups.get(sock, jid);
+        if (others.some((p) => p.phone < phone && find(meta, p.ids))) return;
+      }
+    }
 
     const send = (content) => sock.sendMessage(jid, content, { quoted: msg });
     const reply = (t) => send({ text: t });

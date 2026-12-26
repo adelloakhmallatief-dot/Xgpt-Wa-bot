@@ -15,7 +15,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xgpt-'));
 const log = createLogger();
 const store = openStore(dir);
 const sock = path.join(dir, 's.sock');
-const server = serve(sock, createEngine({ store, log, connection: { status: () => ({}) } }), log);
+const server = serve(sock, createEngine({ store, log, accounts: { list: () => [], groups: () => 0 } }), log);
 
 const call = (cmd) => new Promise((resolve, reject) => {
   const c = net.connect(sock, () => c.write(JSON.stringify({ cmd }) + '\n'));

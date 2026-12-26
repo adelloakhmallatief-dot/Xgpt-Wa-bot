@@ -21,7 +21,7 @@
 2. Di bagian **Assets**, ketuk file `.apk`.
 3. Buka file yang terunduh, lalu izinkan **Instal dari sumber tidak dikenal** jika diminta.
 4. Buka aplikasi dan tekan **START**.
-5. Isi nomor WhatsApp, tekan **MINTA KODE PAIRING**.
+5. Isi nomor WhatsApp, tekan **MINTA KODE PAIRING**. Ulangi untuk nomor lain (maksimal 5).
 6. Di WhatsApp: **Perangkat tertaut > Tautkan perangkat > Tautkan dengan nomor telepon**, lalu masukkan kodenya.
 7. Kirim `./menu` ke chat mana saja untuk mengetes.
 
@@ -46,6 +46,11 @@ Semua fitur di bawah berstatus **uji coba**: lulus tes otomatis, tetapi belum di
 | `./oadmin on/off` | Mode khusus pemilik |
 
 Salah ketik (misalnya `./bear`) akan dibalas dengan saran command.
+
+### Banyak nomor
+- Maksimal 5 nomor. Session, mode pemilik, proteksi grup, dan streak terpisah per nomor.
+- Bila beberapa nomor itu ada di grup yang sama, hanya satu yang membalas command orang lain.
+- Semakin banyak nomor, semakin besar pemakaian memori dan baterai.
 
 ### Aturan streak
 - Grup 2–4 anggota: minimal 2 orang aktif per 24 jam. Grup 5 orang atau lebih: minimal 3 orang.

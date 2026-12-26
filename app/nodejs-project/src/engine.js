@@ -1,14 +1,13 @@
 'use strict';
 
-function createEngine({ store, log, connection }) {
+function createEngine({ store, log, accounts }) {
   function status() {
     return {
       state: store.get('paused', false) ? 'PAUSED' : 'ONLINE',
-      ...connection.status(),
+      accounts: accounts.list(),
       received: store.get('received', 0),
       commands: store.get('commands', 0),
-      groups: new Set([...store.get('protected', []),
-        ...Object.keys(store.get('streaks', {})).filter((j) => j.endsWith('@g.us'))]).size,
+      groups: accounts.groups(),
       logs: log.recent(),
     };
   }
@@ -17,12 +16,12 @@ function createEngine({ store, log, connection }) {
       case 'status': break;
       case 'pause': store.set('paused', true); log.info('Bot dijeda'); break;
       case 'resume': store.set('paused', false); log.info('Bot dilanjutkan'); break;
-      case 'pair': {
-        const error = connection.pair(req.phone);
+      case 'pair':
+      case 'logout': {
+        const error = req.cmd === 'pair' ? accounts.pair(req.phone) : accounts.logout(req.phone);
         if (error) return { error };
         break;
       }
-      case 'logout': connection.logout(); break;
       default: return { error: 'perintah tidak dikenal' };
     }
     return status();

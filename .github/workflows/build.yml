@@ -38,6 +38,7 @@ jobs:
           node app/src/test/engine.test.js
           node app/src/test/connection.test.js
           node app/src/test/features.test.js
+          node app/src/test/accounts.test.js
           cd app/nodejs-project && node -e "import('baileys').then(b => { if (typeof b.default !== 'function') process.exit(1); console.log('Baileys OK') })"
       - name: Build APK
         run: gradle assembleDebug --stacktrace

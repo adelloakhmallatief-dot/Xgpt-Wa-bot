@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
@@ -27,7 +28,8 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var stats: TextView
     private lateinit var logs: TextView
-    private lateinit var pairing: TextView
+    private lateinit var accounts: LinearLayout
+    private var shownAccounts = ""
 
     private val poll = object : Runnable {
         override fun run() {
@@ -72,16 +74,11 @@ class MainActivity : Activity() {
         button("MINTA KODE PAIRING") {
             send("pair", phone.text.toString())
         }
-        pairing = text("", 28f).apply { setTextIsSelectable(true) }
         text("WhatsApp > Perangkat tertaut > Tautkan perangkat > Tautkan dengan nomor telepon. " +
-            "Jangan bagikan kode ini.", 13f)
-        button("HAPUS SESSION") {
-            AlertDialog.Builder(this)
-                .setMessage("Hapus session WhatsApp? Kamu harus pairing ulang.")
-                .setPositiveButton("Hapus") { _, _ -> send("logout") }
-                .setNegativeButton("Batal", null)
-                .show()
-        }
+            "Jangan bagikan kode ini. Bisa sampai 5 nomor: minta kode satu per satu.", 13f)
+        text("Nomor tertaut", 17f)
+        accounts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(accounts)
 
         val secrets = SecretStore(this)
         val apiKey = EditText(this).apply {
@@ -159,16 +156,48 @@ class MainActivity : Activity() {
         if (r == null) {
             status.text = "OFFLINE"
             stats.text = "Mesin belum berjalan"
-            pairing.text = ""
+            showAccounts(null)
             return
         }
         status.text = r.optString("state")
-        pairing.text = r.optString("pairingCode")
-        stats.text = "WhatsApp: ${r.optString("whatsapp")}\n" +
-            "Pesan diterima: ${r.optInt("received")}\n" +
+        showAccounts(r.optJSONArray("accounts"))
+        stats.text = "Pesan diterima: ${r.optInt("received")}\n" +
             "Command dijalankan: ${r.optInt("commands")}\n" +
             "Grup dipantau: ${r.optInt("groups")}"
         val lines = r.optJSONArray("logs") ?: return
         logs.text = (0 until lines.length()).joinToString("\n") { lines.getString(it) }
+    }
+
+    /** Hanya digambar ulang bila berubah, supaya kode pairing tetap bisa disalin. */
+    private fun showAccounts(list: JSONArray?) {
+        val snapshot = list?.toString().orEmpty()
+        if (snapshot == shownAccounts) return
+        shownAccounts = snapshot
+        accounts.removeAllViews()
+        for (i in 0 until (list?.length() ?: 0)) {
+            val item = list!!.getJSONObject(i)
+            val phone = item.getString("phone")
+            val code = item.optString("pairingCode")
+            accounts.addView(TextView(this).apply {
+                text = "+$phone\n${item.optString("whatsapp")}"
+                textSize = 15f
+                setPadding(0, 24, 0, 4)
+            })
+            if (code.isNotEmpty()) accounts.addView(TextView(this).apply {
+                text = code
+                textSize = 28f
+                setTextIsSelectable(true)
+            })
+            accounts.addView(Button(this).apply {
+                text = "HAPUS +$phone"
+                setOnClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setMessage("Hapus session +$phone? Kamu harus pairing ulang.")
+                        .setPositiveButton("Hapus") { _, _ -> send("logout", phone) }
+                        .setNegativeButton("Batal", null)
+                        .show()
+                }
+            })
+        }
     }
 }

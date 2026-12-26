@@ -4,7 +4,8 @@ const { unwrap, textOf, contextOf, bare, idsOf, overlaps, find, botIds } = requi
 const WINDOW = 30000;
 const LIMIT = 5;
 
-function createProtection({ store, log, groups, now = Date.now }) {
+function createProtection({ store, log, groups, peers = () => [], now = Date.now }) {
+  const ours = () => peers().flatMap((p) => p.ids);
   const recent = new Map();
   const recoveries = new Map();
   const warned = new Map();
@@ -41,7 +42,7 @@ function createProtection({ store, log, groups, now = Date.now }) {
 
     const meta = await groups.get(sock, jid);
     const who = [sender, msg.key.participantAlt].filter(Boolean).map(bare);
-    if (find(meta, who)?.admin) return false;
+    if (find(meta, who)?.admin || overlaps(who, ours())) return false;
     recent.set(id, list.filter((x) => x.sig !== sig));
     if (!find(meta, botIds(sock))?.admin) {
       if (t - (warned.get(jid) || 0) > 600000) {
@@ -67,6 +68,7 @@ function createProtection({ store, log, groups, now = Date.now }) {
     const actorInfo = find(meta, actor);
     if (actorInfo) actor = actor.concat(idsOf(actorInfo));
     const me = botIds(sock);
+    if (overlaps(actor, ours())) return;
     if (!actor.length || overlaps(actor, me) || actorInfo?.admin === 'superadmin'
       || overlaps(actor, cfg.trusted)) return;
 
