@@ -1,33 +1,74 @@
-# XGPT WhatsApp
+<div align="center">
 
-Bot WhatsApp self-hosted yang berjalan di HP Android.
+# 🤖 XGPT WhatsApp
 
-> Versi awal: baru dashboard dan mesin lokal. **Koneksi WhatsApp belum tersedia.**
+**Bot WhatsApp self-hosted yang berjalan langsung di HP Android. Tanpa VPS, tanpa hosting.**
 
-## Unduh APK (Android 8.0+)
+[![Build](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/actions/workflows/build.yml/badge.svg)](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/actions/workflows/build.yml)
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-blue)
+
+### [⬇️ Unduh APK](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/releases)
+
+</div>
+
+> [!IMPORTANT]
+> Proyek masih tahap awal. **Bot belum bisa tersambung ke WhatsApp.** Yang tersedia baru dashboard dan mesin lokal.
+
+## 📲 Cara pasang
+
 1. Buka [halaman Releases](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/releases).
 2. Di bagian **Assets**, ketuk file `.apk`.
 3. Buka file yang terunduh, lalu izinkan **Instal dari sumber tidak dikenal** jika diminta.
-4. Buka aplikasi, tekan **START**.
+4. Buka aplikasi dan tekan **START**.
 
-## Arsitektur
-- UI (proses utama) <-> Unix socket privat <-> Node.js (proses `:engine`, foreground service)
-- Node.js 24 dari digidem/nodejs-mobile (`libnode.so`), dipanggil lewat JNI
-- SQLite memakai `node:sqlite` bawaan, tanpa native addon
-- STOP mematikan proses engine karena Node hanya bisa start sekali per proses
-- Foreground service tipe `specialUse` (tipe `dataSync` dibatasi waktunya di Android 15)
+Agar bot tidak dimatikan sistem, nonaktifkan optimasi baterai untuk aplikasi ini.
 
-## Struktur
-- `app/src/main/java/id/xcoder/xgpt/` : dashboard, service, penyimpanan API key
-- `app/src/main/cpp/` : jembatan JNI
-- `app/src/main/assets/nodejs-project/` : engine (database, logging, engine, ipc)
-- Modul berikutnya masuk ke `nodejs-project/src/`: connection, commands, ai, media, protection, streak
+## ✨ Fitur
 
-## Catatan
-- Sharp tidak punya build resmi untuk nodejs-mobile. Stiker (Tahap 7) akan diolah di Kotlin (Bitmap ke WebP).
-- Baileys 7 butuh Node 20+, jadi Node 24 cukup.
-- Build ini APK debug. Untuk rilis publik perlu keystore sendiri.
-- Matikan optimasi baterai untuk aplikasi ini di pengaturan HP agar tidak dimatikan sistem.
+| Fitur | Status |
+|---|---|
+| Dashboard (START, PAUSE, RESUME, STOP, log) | ✅ Tersedia |
+| Mesin Node.js lokal | ✅ Tersedia |
+| Penyimpanan API key terenkripsi | ✅ Tersedia |
+| Login WhatsApp dengan Pairing Code | 🔜 Direncanakan |
+| Command `/.menu`, `/.ping`, dan lainnya | 🔜 Direncanakan |
+| AI lewat OpenRouter | 🔜 Direncanakan |
+| Stiker | 🔜 Direncanakan |
+| Antispam dan antikudeta | 🔜 Direncanakan |
+| Streak 🔥 | 🔜 Direncanakan |
 
-## Build
-Setiap push menjalankan build. Rilis baru terbit saat `versionName` di `app/build.gradle.kts` dinaikkan.
+## 🏗️ Arsitektur
+
+```
+Dashboard (Kotlin)
+      │  Unix socket privat
+Foreground service (proses :engine)
+      │  JNI
+Node.js 24 (nodejs-mobile) ── SQLite
+```
+
+| Lokasi | Isi |
+|---|---|
+| `app/src/main/java/` | Dashboard, service, penyimpanan API key |
+| `app/src/main/cpp/` | Jembatan JNI ke Node.js |
+| `app/src/main/assets/nodejs-project/` | Mesin bot |
+| `app/src/test/` | Tes mesin |
+
+## 🛠️ Build
+
+Setiap push menjalankan build lewat GitHub Actions. Rilis baru terbit saat `versionName` di `app/build.gradle.kts` dinaikkan.
+
+Tes mesin (butuh Node.js 22.13 atau lebih baru):
+
+```bash
+node app/src/test/engine.test.js
+```
+
+## ⚠️ Disclaimer
+
+Proyek ini tidak berafiliasi dengan WhatsApp atau Meta. Koneksi WhatsApp nantinya memakai library tidak resmi (Baileys), sehingga nomor berisiko diblokir. Gunakan nomor cadangan dan jangan dipakai untuk spam.
+
+## 📄 Lisensi
+
+[MIT](LICENSE) © 2026 XCoder. Komponen pihak ketiga, termasuk [nodejs-mobile](https://github.com/digidem/nodejs-mobile), mengikuti lisensinya masing-masing.
