@@ -27,6 +27,12 @@
 
 Agar bot tidak dimatikan sistem, nonaktifkan optimasi baterai untuk aplikasi ini.
 
+## 💾 Cadangan data
+1. Tekan **EKSPOR DATA**, pilih lokasi, lalu buat password (minimal 8 karakter).
+2. Di HP baru atau setelah instal ulang, tekan **IMPOR DATA**, pilih file `.xgpt`, masukkan password, lalu **START**.
+
+File cadangan berisi akses ke WhatsApp kamu. Jangan bagikan file atau passwordnya. Jangan jalankan session yang sama di dua HP sekaligus.
+
 ## ✨ Fitur
 
 Semua fitur di bawah berstatus **uji coba**: lulus tes otomatis, tetapi belum diuji penuh dengan WhatsApp asli.

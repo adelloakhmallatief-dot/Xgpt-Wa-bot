@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -23,6 +24,11 @@ import java.io.File
 import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
+    private companion object {
+        const val EXPORT = 10
+        const val IMPORT = 11
+    }
+
     private val ui = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var status: TextView
@@ -80,6 +86,20 @@ class MainActivity : Activity() {
         accounts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(accounts)
 
+        text("Cadangan data", 17f)
+        text("Berisi nomor tertaut, pengaturan, streak, dan API key. Bot dihentikan dulu.", 13f)
+        button("EKSPOR DATA") {
+            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/octet-stream")
+                .putExtra(Intent.EXTRA_TITLE, "xgpt-cadangan.xgpt"), EXPORT)
+        }
+        button("IMPOR DATA") {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*"), IMPORT)
+        }
+
         val secrets = SecretStore(this)
         val apiKey = EditText(this).apply {
             hint = if (secrets.hasApiKey()) "API key tersimpan (isi untuk ganti)" else "OpenRouter API key"
@@ -111,6 +131,56 @@ class MainActivity : Activity() {
 
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+    }
+
+    @Deprecated("Cukup untuk Activity tanpa AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        val export = requestCode == EXPORT
+        val password = EditText(this).apply {
+            hint = "Password, minimal ${Backup.MIN_PASSWORD} karakter"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        AlertDialog.Builder(this)
+            .setTitle(if (export) "Kunci file cadangan" else "Impor akan mengganti data sekarang")
+            .setMessage(if (export) "Ingat password ini. Tanpa password, file tidak bisa dibuka."
+                else "Masukkan password file cadangan.")
+            .setView(password)
+            .setPositiveButton(if (export) "Ekspor" else "Impor") { _, _ ->
+                transfer(uri, export, password.text.toString())
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun transfer(uri: Uri, export: Boolean, password: String) {
+        // Mesin dimatikan dulu supaya data tidak berubah selagi disalin.
+        startService(Intent(this, EngineService::class.java).setAction(EngineService.ACTION_STOP))
+        Toast.makeText(this, "Memproses...", Toast.LENGTH_SHORT).show()
+        val app = applicationContext
+        io.execute {
+            val result = runCatching {
+                Thread.sleep(1500)
+                val dataDir = File(app.filesDir, "data").apply { mkdirs() }
+                val secrets = SecretStore(app)
+                if (export) {
+                    val bytes = Backup.create(dataDir, Backup.Settings(secrets.apiKey(), secrets.model()), password)
+                    app.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes) }
+                    "Cadangan tersimpan"
+                } else {
+                    val bytes = app.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                    val settings = Backup.restore(bytes, dataDir, password)
+                    if (settings.apiKey.isNotEmpty()) secrets.saveApiKey(settings.apiKey)
+                    secrets.saveModel(settings.model)
+                    "Data dipulihkan, tekan START"
+                }
+            }
+            ui.post {
+                Toast.makeText(app, result.getOrElse { "Gagal: ${it.message}" }, Toast.LENGTH_LONG).show()
+                if (!export && result.isSuccess) recreate()
+            }
         }
     }
 

@@ -41,7 +41,7 @@ jobs:
           node app/src/test/accounts.test.js
           cd app/nodejs-project && node -e "import('baileys').then(b => { if (typeof b.default !== 'function') process.exit(1); console.log('Baileys OK') })"
       - name: Build APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle testDebugUnitTest assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: xgpt-apk
