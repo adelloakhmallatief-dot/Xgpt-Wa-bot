@@ -89,13 +89,20 @@ class MainActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
         root.addView(apiKey)
-        button("SIMPAN API KEY") {
+        val model = EditText(this).apply {
+            hint = "Model AI"
+            setText(secrets.model())
+            inputType = InputType.TYPE_CLASS_TEXT
+        }
+        root.addView(model)
+        button("SIMPAN PENGATURAN AI") {
+            secrets.saveModel(model.text.toString().trim())
             val value = apiKey.text.toString().trim()
             if (value.isNotEmpty()) {
                 secrets.saveApiKey(value)
                 apiKey.text.clear()
-                Toast.makeText(this, "Tersimpan", Toast.LENGTH_SHORT).show()
             }
+            Toast.makeText(this, "Tersimpan", Toast.LENGTH_SHORT).show()
         }
         text("Log aktivitas", 17f)
         logs = text("-", 12f)

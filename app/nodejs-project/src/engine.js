@@ -7,7 +7,8 @@ function createEngine({ store, log, connection }) {
       ...connection.status(),
       received: store.get('received', 0),
       commands: store.get('commands', 0),
-      groups: store.get('groups', 0),
+      groups: new Set([...store.get('protected', []),
+        ...Object.keys(store.get('streaks', {})).filter((j) => j.endsWith('@g.us'))]).size,
       logs: log.recent(),
     };
   }

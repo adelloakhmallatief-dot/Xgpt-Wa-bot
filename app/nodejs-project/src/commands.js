@@ -1,30 +1,167 @@
 'use strict';
+const { unwrap, textOf, contextOf, bare, idsOf, find, createGroups } = require('./wa');
+const { createProtection } = require('./protection');
 
-function createMessageHandler({ store, log }) {
-  return async function onMessage(m, sock) {
-    const jid = m.key?.remoteJid;
-    if (!m.message || !jid || jid === 'status@broadcast') return;
-    const owner = m.key.fromMe === true; // pemilik = akun WhatsApp yang ditautkan
+const HELP = {
+  menu: 'daftar command', help: './help <command>', ping: 'cek bot hidup', info: 'info bot',
+  ai: './ai <pesan> : tanya AI', brat: './brat <kata> : stiker teks. Kirim/balas foto dengan ./brat : stiker foto',
+  toimg: 'balas stiker dengan ./toimg', antispam: './antispam on|off (admin grup)',
+  antikudeta: './antikudeta on|off (pemilik/pembuat grup)', kuxdeta: './kuxdeta @admin | hapus @admin',
+  streak: './streak [kirim|terima|pulihkan|pengingat|photo]', oadmin: './oadmin on|off (pemilik)',
+};
+const MENU = '🤖 *XGPT Menu*\n\n' + Object.entries(HELP).map(([k, v]) => `• *./${k}* : ${v.replace(`./${k} : `, '')}`).join('\n');
+
+function distance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+function suggest(name) {
+  if (name.length < 3) return null;
+  const [best] = Object.keys(HELP).map((k) => [k, distance(name, k)]).sort((a, b) => a[1] - b[1]);
+  return best[1] <= 2 ? best[0] : null;
+}
+
+function createMessageHandler({ store, log, media, ai, streaks, protection, groups, now = Date.now }) {
+  groups = groups || createGroups(now);
+  protection = protection || createProtection({ store, log, groups, now });
+  const cooldown = new Map();
+  const started = now();
+
+  async function onMessage(msg, sock, download) {
+    const jid = msg.key?.remoteJid;
+    if (!msg.message || !jid || jid === 'status@broadcast') return;
+    const owner = msg.key.fromMe === true; // pemilik = akun WhatsApp yang ditautkan
+    const isGroup = jid.endsWith('@g.us');
+    const sender = owner ? 'me' : bare(msg.key.participant || jid);
+    const paused = store.get('paused', false);
     if (!owner) store.incr('received');
-    const text = (m.message.conversation || m.message.extendedTextMessage?.text || '').trim();
-    const [command, arg] = text.toLowerCase().split(/\s+/);
-    if (store.get('paused', false) || !['./ping', './oadmin'].includes(command)) return;
-    if (!owner && (command === './oadmin' || store.get('ownerOnly', false))) return;
+    if (!paused && await protection.checkSpam(msg, sock)) return;
 
-    let reply = 'Pong 🏓';
-    if (command === './oadmin') {
-      if (arg && arg !== 'on' && arg !== 'off') {
-        reply = 'Pakai: ./oadmin, ./oadmin on, atau ./oadmin off';
-      } else {
-        const on = arg ? arg === 'on' : !store.get('ownerOnly', false);
-        store.set('ownerOnly', on);
-        reply = on ? '🔒 Mode pemilik aktif. Hanya pemilik yang bisa memakai command.'
-          : '🔓 Mode pemilik mati. Semua orang bisa memakai command.';
-      }
+    const m = unwrap(msg.message);
+    const text = textOf(m);
+    if (streaks?.get(jid)) {
+      const size = isGroup ? (await groups.get(sock, jid)).participants.length : 2;
+      streaks.record(jid, sender, size);
+    }
+    const match = /^\.\/([a-z]+)(?:\s+([\s\S]*))?$/i.exec(text);
+    if (paused || !match) return;
+    const name = match[1].toLowerCase();
+    const rest = (match[2] || '').trim();
+    const args = rest.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!owner && (name === 'oadmin' || store.get('ownerOnly', false))) return;
+
+    const send = (content) => sock.sendMessage(jid, content, { quoted: msg });
+    const reply = (t) => send({ text: t });
+    if (!Object.hasOwn(HELP, name)) {
+      const guess = suggest(name);
+      if (guess) await reply(`Mungkin yang anda maksud *./${guess}*?`);
+      return;
+    }
+    if (!owner && ['ai', 'brat', 'toimg', 'streak'].includes(name)) {
+      if (now() - (cooldown.get(sender) || 0) < 5000) return;
+      if (cooldown.size > 500) cooldown.clear();
+      cooldown.set(sender, now());
     }
     store.incr('commands');
-    log.info('Command ' + command);
-    await sock.sendMessage(jid, { text: reply }, { quoted: m });
-  };
+    log.info('Command ./' + name);
+
+    const context = contextOf(m);
+    const quoted = context.quotedMessage ? unwrap(context.quotedMessage) : null;
+    const fetchMedia = async (content, media) => {
+      if (Number(media.fileLength || 0) > 10 * 1024 * 1024) throw new Error('File terlalu besar');
+      const key = content === m ? msg.key : { remoteJid: jid, id: context.stanzaId, participant: context.participant };
+      return download({ key, message: content });
+    };
+    const moderator = async (creatorOnly) => {
+      if (owner) return true;
+      const meta = await groups.get(sock, jid);
+      const role = find(meta, [sender, bare(msg.key.participantAlt)].filter(Boolean))?.admin;
+      return creatorOnly ? role === 'superadmin' : Boolean(role);
+    };
+
+    try {
+      switch (name) {
+        case 'menu': return await reply(MENU);
+        case 'help': return await reply(HELP[args[0]?.replace('./', '')] || MENU);
+        case 'ping': return await reply('Pong 🏓');
+        case 'info': {
+          const minutes = Math.floor((now() - started) / 60000);
+          return await reply(`🤖 XGPT WhatsApp\nAktif: ${Math.floor(minutes / 60)} jam ${minutes % 60} menit\n`
+            + `Command dijalankan: ${store.get('commands', 0)}\nMode pemilik: ${store.get('ownerOnly', false) ? 'aktif' : 'mati'}`);
+        }
+        case 'oadmin': {
+          if (args[0] && !['on', 'off'].includes(args[0])) return await reply('Pakai: ./oadmin on atau ./oadmin off');
+          const on = args[0] ? args[0] === 'on' : !store.get('ownerOnly', false);
+          store.set('ownerOnly', on);
+          return await reply(on ? '🔒 Mode pemilik aktif. Hanya pemilik yang bisa memakai command.'
+            : '🔓 Mode pemilik mati. Semua orang bisa memakai command.');
+        }
+        case 'ai': {
+          const prompt = rest || (quoted ? textOf(quoted) : '');
+          return await reply(prompt ? await ai(prompt) : HELP.ai);
+        }
+        case 'brat': {
+          const source = [m, quoted].find((x) => x?.imageMessage);
+          if (source) {
+            if (source.imageMessage.viewOnce) return await reply('Foto sekali lihat tidak bisa dijadikan stiker.');
+            const input = await fetchMedia(source, source.imageMessage);
+            return await send({ sticker: await media.render('sticker', { input }) });
+          }
+          const words = rest || (quoted ? textOf(quoted) : '');
+          if (!words) return await reply(HELP.brat);
+          return await send({ sticker: await media.render('brat', { text: words.slice(0, 200) }) });
+        }
+        case 'toimg': {
+          if (!quoted?.stickerMessage) return await reply(HELP.toimg);
+          const input = await fetchMedia(quoted, quoted.stickerMessage);
+          return await send({ image: await media.render('toimg', { input }) });
+        }
+        case 'antispam':
+        case 'antikudeta': {
+          if (!isGroup) return await reply('Khusus grup.');
+          if (!await moderator(name === 'antikudeta')) return await reply('Kamu tidak berwenang.');
+          const cfg = protection.config(jid);
+          if (!['on', 'off'].includes(args[0])) return await reply(`${name}: ${cfg[name] ? 'aktif' : 'mati'}\n${HELP[name]}`);
+          cfg[name] = args[0] === 'on';
+          protection.save(jid, cfg);
+          return await reply(`✅ ${name} ${cfg[name] ? 'aktif. Jadikan bot admin agar bisa bertindak.' : 'mati.'}`);
+        }
+        case 'kuxdeta': {
+          if (!isGroup) return await reply('Khusus grup.');
+          if (!await moderator(true)) return await reply('Hanya pemilik bot atau pembuat grup.');
+          const mentioned = context.mentionedJid || [];
+          if (!mentioned.length) return await reply(HELP.kuxdeta);
+          const meta = await groups.get(sock, jid);
+          const ids = mentioned.flatMap((x) => [bare(x), ...idsOf(find(meta, [bare(x)]))]);
+          const cfg = protection.config(jid);
+          cfg.trusted = cfg.trusted.filter((x) => !ids.includes(x));
+          if (args[0] !== 'hapus') cfg.trusted.push(...new Set(ids));
+          protection.save(jid, cfg);
+          return await reply(args[0] === 'hapus' ? '✅ Admin tepercaya dihapus.' : '✅ Admin tepercaya ditambahkan.');
+        }
+        case 'streak': {
+          if (args[0] === 'photo') {
+            const s = streaks.get(jid);
+            if (s?.state !== 'active') return await reply('Belum ada streak aktif.');
+            return await send({ image: await media.render('streak', { count: s.count }), caption: `🔥 ${s.count}` });
+          }
+          const size = isGroup ? (await groups.get(sock, jid)).participants.length : 2;
+          return await reply(streaks.command(jid, sender, args, size));
+        }
+      }
+    } catch (e) {
+      log.error(`./${name}: ${e.message}`);
+      await reply('Gagal menjalankan command: ' + e.message);
+    }
+  }
+  onMessage.protection = protection;
+  return onMessage;
 }
-module.exports = { createMessageHandler };
+module.exports = { createMessageHandler, suggest, MENU };

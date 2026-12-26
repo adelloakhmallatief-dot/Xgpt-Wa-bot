@@ -10,7 +10,7 @@ function normalizePhone(input) {
   return n.length >= 8 && n.length <= 15 ? n : null;
 }
 
-function createConnection({ dir, log, onMessage, load = loadBaileys, delay = setTimeout }) {
+function createConnection({ dir, log, onMessage, onParticipants, load = loadBaileys, delay = setTimeout }) {
   let sock = null;
   let generation = 0; // event dari socket lama diabaikan
   let state = 'Belum tersambung';
@@ -87,10 +87,16 @@ function createConnection({ dir, log, onMessage, load = loadBaileys, delay = set
       }
       log.info('WhatsApp: ' + state + (status ? ` (${status})` : ''));
     });
+    const download = (m) => baileys.downloadMediaMessage(m, 'buffer', {},
+      { logger, reuploadRequest: s.updateMediaMessage });
+    s.ev.on('group-participants.update', (event) => {
+      if (mine !== generation || !onParticipants) return;
+      Promise.resolve(onParticipants(event, s)).catch((e) => log.error('Grup: ' + e.message));
+    });
     s.ev.on('messages.upsert', ({ messages, type }) => {
       if (mine !== generation || type !== 'notify') return;
       for (const m of messages) {
-        Promise.resolve(onMessage(m, s)).catch((e) => log.error('Pesan: ' + e.message));
+        Promise.resolve(onMessage(m, s, download)).catch((e) => log.error('Pesan: ' + e.message));
       }
     });
   }
@@ -127,6 +133,7 @@ function createConnection({ dir, log, onMessage, load = loadBaileys, delay = set
       log.info('Session dihapus');
     },
     status: () => ({ whatsapp: state, pairingCode: code }),
+    socket: () => (state === 'Tersambung' ? sock : null),
   };
 }
 module.exports = { createConnection, normalizePhone };

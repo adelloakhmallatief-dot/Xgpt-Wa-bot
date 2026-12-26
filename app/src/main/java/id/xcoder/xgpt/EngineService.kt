@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.os.Process
 import java.io.File
 import java.util.zip.ZipInputStream
@@ -39,6 +40,10 @@ class EngineService : Service() {
         if (!started) {
             started = true
             Thread(null, { runNode() }, "node", 8L * 1024 * 1024).start()
+            Thread({ MediaBridge(this).run() }, "media").start()
+            // Agar bot tetap merespons saat layar mati. Dilepas otomatis saat proses dimatikan (STOP).
+            getSystemService(PowerManager::class.java)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "xgpt:engine").acquire()
         }
         return START_STICKY
     }
