@@ -1,5 +1,7 @@
-**v1.0.1**: pesan sambutan bisa diatur sendiri dengan `./welcome set <pesan>` (pakai `{nama}` dan `{grup}`).
+**XGPT WhatsApp v1.0.0**: bot WhatsApp di HP Android atau PC Windows.
 
-Android: file `.apk` (ekspor data dulu, hapus versi lama, lalu impor). Windows: file `-windows.exe`.
+AI, stiker, streak, proteksi grup, welcome kustom, sampai 5 nomor, dan cadangan data. Ketik `./menu`.
 
-Catatan: belum diuji penuh dengan akun WhatsApp asli. Baileys tidak resmi, gunakan nomor cadangan.
+Android: file `.apk` (hapus versi lama dulu). Windows: file `-windows.exe`.
+
+Catatan: belum diuji di HP asli dengan akun WhatsApp asli. Baileys tidak resmi, gunakan nomor cadangan.

@@ -112,7 +112,7 @@ class MainActivity : Activity() {
         val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         header.addView(titles)
         text(titles, "XGPT WhatsApp", 22f).typeface = Typeface.DEFAULT_BOLD
-        text(titles, "v1.0.1 • bot di HP kamu", 13f, dim)
+        text(titles, "v1.0.0 • bot di HP kamu", 13f, dim)
 
         val control = card(root, null)
         status = text(control, "OFFLINE", 28f, green).apply { typeface = Typeface.DEFAULT_BOLD }
