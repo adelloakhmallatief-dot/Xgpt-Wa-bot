@@ -9,11 +9,11 @@ function createProtection({ store, log, groups, peers = () => [], now = Date.now
   const recent = new Map();
   const recoveries = new Map();
   const warned = new Map();
-  const config = (jid) => store.get('group:' + jid, { antispam: false, antikudeta: false, antilink: false, welcome: false, trusted: [] });
+  const config = (jid) => store.get('group:' + jid, { antispam: false, antikudeta: false, antilink: false, welcome: false, goodbye: false, trusted: [] });
   const save = (jid, cfg) => {
     store.set('group:' + jid, cfg);
     const list = store.get('protected', []).filter((x) => x !== jid);
-    if (cfg.antispam || cfg.antikudeta || cfg.antilink || cfg.welcome) list.push(jid);
+    if (cfg.antispam || cfg.antikudeta || cfg.antilink || cfg.welcome || cfg.goodbye) list.push(jid);
     store.set('protected', list);
   };
 
@@ -80,17 +80,15 @@ function createProtection({ store, log, groups, peers = () => [], now = Date.now
     const jid = event.id;
     groups.drop(jid);
     const cfg = config(jid);
-    if (cfg.welcome && (event.action === 'add' || event.action === 'remove')) {
+    const greet = event.action === 'add' ? cfg.welcome && ['welcomeText', '👋 Selamat datang {nama} di *{grup}*! Semoga betah ya.']
+      : event.action === 'remove' && cfg.goodbye && ['goodbyeText', '👋 Sampai jumpa {nama}. Hati-hati di jalan!'];
+    if (greet) {
       const who = event.participants.map((x) => (typeof x === 'string' ? x : x.id));
       const names = who.map((x) => '@' + x.split('@')[0]).join(' ');
       const { subject } = await groups.get(sock, jid);
-      let text = `👋 Sampai jumpa ${names}.`;
-      if (event.action === 'add') {
-        const custom = cfg.welcomeText;
-        text = (custom || '👋 Selamat datang {nama} di *{grup}*!')
-          .replace(/\{nama\}/gi, () => names).replace(/\{grup\}/gi, () => subject);
-        if (custom && !/\{nama\}/i.test(custom)) text = `${names}\n${text}`; // anggota baru tetap di-tag
-      }
+      const custom = cfg[greet[0]];
+      let text = (custom || greet[1]).replace(/\{nama\}/gi, () => names).replace(/\{grup\}/gi, () => subject);
+      if (custom && !/\{nama\}/i.test(custom)) text = `${names}\n${text}`; // anggotanya tetap di-tag
       await sock.sendMessage(jid, { text, mentions: who });
     }
     if (!cfg.antikudeta || event.action !== 'demote') return;

@@ -51,7 +51,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private val green = Color.rgb(37, 211, 102)
+    private val green = Color.rgb(3, 169, 252) // biru logo
     private val background = Color.rgb(15, 17, 23)
     private val surface = Color.rgb(24, 27, 36)
     private val dim = Color.rgb(139, 145, 163)
@@ -112,7 +112,7 @@ class MainActivity : Activity() {
         val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         header.addView(titles)
         text(titles, "XGPT WhatsApp", 22f).typeface = Typeface.DEFAULT_BOLD
-        text(titles, "v1.0.0 • bot di HP kamu", 13f, dim)
+        text(titles, "v1.1.0 • bot di HP kamu", 13f, dim)
 
         val control = card(root, null)
         status = text(control, "OFFLINE", 28f, green).apply { typeface = Typeface.DEFAULT_BOLD }
@@ -279,16 +279,18 @@ class MainActivity : Activity() {
 
     private fun render(r: JSONObject?) {
         if (r == null) {
-            status.text = "OFFLINE"
+            status.text = "● OFFLINE"
+            status.setTextColor(dim)
             stats.text = "Mesin belum berjalan"
             showAccounts(null)
             return
         }
-        status.text = r.optString("state")
+        status.text = "● " + r.optString("state")
+        status.setTextColor(if (r.optString("state") == "PAUSED") Color.rgb(255, 193, 7) else Color.rgb(37, 211, 102))
         showAccounts(r.optJSONArray("accounts"))
-        stats.text = "Pesan diterima: ${r.optInt("received")}\n" +
-            "Command dijalankan: ${r.optInt("commands")}\n" +
-            "Grup dipantau: ${r.optInt("groups")}"
+        stats.text = "💬  ${r.optInt("received")}   pesan diterima\n" +
+            "⚡  ${r.optInt("commands")}   command dijalankan\n" +
+            "👥  ${r.optInt("groups")}   grup dipantau"
         val lines = r.optJSONArray("logs") ?: return
         logs.text = (0 until lines.length()).joinToString("\n") { lines.getString(it) }
     }

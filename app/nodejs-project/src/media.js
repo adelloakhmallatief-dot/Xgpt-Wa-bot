@@ -33,11 +33,11 @@ function createMedia({ socketPath, tmpDir, log, timeout = 20000 }) {
   });
   server.listen(socketPath);
 
-  function request(job) {
+  function request(job, limit = timeout) {
     return new Promise((resolve, reject) => {
       if (!client) return reject(new Error('Pengolah gambar belum siap'));
       const id = ++next;
-      const timer = setTimeout(() => { waiting.delete(id); reject(new Error('Pengolah gambar timeout')); }, timeout);
+      const timer = setTimeout(() => { waiting.delete(id); reject(new Error('Pengolah gambar timeout')); }, limit);
       waiting.set(id, (res) => {
         clearTimeout(timer);
         waiting.delete(id);
@@ -48,12 +48,13 @@ function createMedia({ socketPath, tmpDir, log, timeout = 20000 }) {
   }
 
   async function render(op, { input, text, count } = {}) {
+    const limit = op === 'video' ? 90000 : timeout;
     const name = `${Date.now()}-${++next}`;
     const inPath = path.join(tmpDir, name + '.in');
     const outPath = path.join(tmpDir, name + '.out');
     if (input) fs.writeFileSync(inPath, input);
     try {
-      await request({ op, input: input ? inPath : null, output: outPath, text, count });
+      await request({ op, input: input ? inPath : null, output: outPath, text, count }, limit);
       return fs.readFileSync(outPath);
     } finally {
       fs.rmSync(inPath, { force: true });

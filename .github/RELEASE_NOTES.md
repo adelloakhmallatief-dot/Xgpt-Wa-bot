@@ -1,7 +1,7 @@
-**XGPT WhatsApp v1.0.0**: bot WhatsApp di HP Android atau PC Windows.
+**XGPT WhatsApp v1.1.0**
 
-AI, stiker, streak, proteksi grup, welcome kustom, sampai 5 nomor, dan cadangan data. Ketik `./menu`.
+Baru: logo baru, stiker bergerak (`./qbrat`, dan `./brat` dari video/GIF), game (`./tebakkata`, `./kuis`, `./tod`, `./dadu`), `./goodbye`, `./warn`, `./afk`, `./autoreply`, `./tutup`/`./buka` terjadwal, `./rangkum`, dan AI yang ingat obrolan.
 
-Android: file `.apk` (hapus versi lama dulu). Windows: file `-windows.exe`.
+Android: file `.apk` (ekspor data dulu, hapus versi lama, lalu impor). Windows: file `-windows.exe`.
 
 Catatan: belum diuji di HP asli dengan akun WhatsApp asli. Baileys tidak resmi, gunakan nomor cadangan.

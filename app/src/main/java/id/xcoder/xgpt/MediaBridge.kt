@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.media.MediaMetadataRetriever
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.os.Build
@@ -17,6 +18,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.io.File
 import kotlin.math.min
 
@@ -55,6 +57,14 @@ class MediaBridge(private val context: Context) {
                 "streak" -> File(job.getString("output")).outputStream().use {
                     streak(job.getInt("count")).compress(Bitmap.CompressFormat.PNG, 100, it)
                 }
+                "qbrat" -> {
+                    val words = job.getString("text").split(Regex("\\s+"))
+                    val full = words.joinToString(" ")
+                    writeFrames(List(words.size) { brat(words.take(it + 1).joinToString(" "), full) },
+                        job.getString("output"))
+                }
+                "video" -> writeFrames(videoFrames(job.getString("input")), job.getString("output"))
+                "dadu" -> writeSticker(die(job.getInt("count")), job.getString("output"))
                 else -> error("op tidak dikenal")
             }
             reply.put("ok", true)
@@ -89,7 +99,7 @@ class MediaBridge(private val context: Context) {
     }
 
     /** Teks hitam di latar putih, agak buram; ukuran huruf menyesuaikan. */
-    private fun brat(text: String): Bitmap {
+    private fun brat(text: String, sizing: String = text): Bitmap {
         val (result, canvas) = square(Color.WHITE)
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
@@ -98,15 +108,59 @@ class MediaBridge(private val context: Context) {
         }
         var size = 160f
         var layout: StaticLayout
+        // Ukuran huruf dihitung dari kalimat penuh agar tidak berubah tiap frame.
         do {
             paint.textSize = size
-            layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, 460)
+            layout = StaticLayout.Builder.obtain(sizing, 0, sizing.length, paint, 460)
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL).build()
             size -= 4f
         } while (size > 20f && (layout.height > 460 ||
-                text.split(Regex("\\s+")).any { paint.measureText(it) > 460f }))
+                sizing.split(Regex("\\s+")).any { paint.measureText(it) > 460f }))
         canvas.translate(26f, (512 - min(layout.height, 460)) / 2f)
-        layout.draw(canvas)
+        StaticLayout.Builder.obtain(text, 0, text.length, paint, 460)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL).build().draw(canvas)
+        return result
+    }
+
+    /** Maksimal 24 frame dari 6 detik pertama. */
+    private fun videoFrames(path: String): List<Bitmap> {
+        val video = MediaMetadataRetriever()
+        try {
+            video.setDataSource(path)
+            val length = video.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0L
+            val count = (min(length, 6000L) / 250).toInt().coerceIn(1, 24)
+            return (0 until count).mapNotNull { i ->
+                video.getFrameAtTime(i * 250_000L, MediaMetadataRetriever.OPTION_CLOSEST)?.let { fit(it) }
+            }.ifEmpty { error("Video tidak bisa dibaca") }
+        } finally {
+            video.release()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun writeFrames(frames: List<Bitmap>, path: String) {
+        val format = if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY
+        else Bitmap.CompressFormat.WEBP
+        DataOutputStream(File(path).outputStream().buffered()).use { file ->
+            for (frame in frames) {
+                val out = ByteArrayOutputStream()
+                frame.compress(format, 45, out)
+                file.writeInt(Integer.reverseBytes(out.size())) // little-endian
+                out.writeTo(file)
+            }
+        }
+    }
+
+    private fun die(value: Int): Bitmap {
+        val (result, canvas) = square(Color.TRANSPARENT)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        canvas.drawRoundRect(56f, 56f, 456f, 456f, 72f, 72f, paint)
+        paint.color = Color.rgb(20, 22, 30)
+        val spots = mapOf(1 to "4", 2 to "26", 3 to "246", 4 to "0268", 5 to "02468", 6 to "023568")
+        for (c in spots.getValue(value)) {
+            val cell = c - '0'
+            canvas.drawCircle(146f + 110f * (cell % 3), 146f + 110f * (cell / 3), 40f, paint)
+        }
         return result
     }
 

@@ -114,6 +114,9 @@ async function runSmoke() {
   check(image.ok && Buffer.from(image.data).subarray(1, 4).toString() === 'PNG', 'toimg');
   check((await paint({ id: 3, op: 'streak', count: 7 })).ok, 'streak');
   check((await paint({ id: 4, op: 'sticker', input: Buffer.from(image.data) })).ok, 'sticker foto');
+  const q = await paint({ id: 5, op: 'qbrat', text: 'satu dua tiga' });
+  check(q.ok && Buffer.from(q.data).readUInt32LE(0) > 100, 'qbrat');
+  check((await paint({ id: 6, op: 'dadu', count: 6 })).ok, 'dadu');
   start();
   let status = null;
   for (let i = 0; i < 20 && !status; i++) {

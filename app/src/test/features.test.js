@@ -36,7 +36,9 @@ const sock = {
   groupUpdateSubject: async (jid, name) => { subject = name; },
   groupParticipantsUpdate: async (jid, ids, action) => actions.push([action, ...ids]),
 };
-const media = { render: async (op) => Buffer.from(op) };
+const still = Buffer.concat([Buffer.from('RIFF'), Buffer.from([16, 0, 0, 0]), Buffer.from('WEBPVP8 '), Buffer.from([4, 0, 0, 0, 1, 2, 3, 4])]);
+const packed = (n) => Buffer.concat(Array.from({ length: n }, () => Buffer.concat([Buffer.from([still.length, 0, 0, 0]), still])));
+const media = { render: async (op) => (['qbrat', 'video'].includes(op) ? packed(3) : Buffer.from(op)) };
 const streaks = createStreaks({ store, log, now });
 const handle = createMessageHandler({ store, log, media, streaks, now, ai: async (p) => 'AI:' + p });
 
@@ -148,6 +150,63 @@ async function say(who, text, extra) {
   before = sent.length;
   await handle.remind(sock);
   assert.ok(sent[before].text.includes('minum'));
+
+  // tambahan v1.1.0
+  const has = async (who, text, part, extra) => {
+    const out = await say(who, text, extra);
+    assert.ok(out.some((x) => (x.text || '').includes(part)), `${text} -> ${JSON.stringify(out)}`);
+  };
+  const anim = (await say('a@lid', './qbrat satu dua tiga'))[0].sticker;
+  assert.strictEqual(anim.toString('ascii', 8, 16), 'WEBPVP8X');
+  assert.strictEqual(anim.readUInt32LE(4), anim.length - 8);
+  assert.strictEqual(anim.toString('latin1').split('ANMF').length - 1, 3);
+  assert.ok((await say('a@lid', '', { videoMessage: { caption: './brat' } }))[0].isAnimated);
+  assert.strictEqual((await say('a@lid', './dadu'))[0].sticker.toString(), 'dadu');
+
+  await has('a@lid', './afk makan', 'AFK');
+  await has('b@lid', '', 'makan', { extendedTextMessage: { text: 'woi', contextInfo: { mentionedJid: ['a@lid'] } } });
+  await has('a@lid', 'aku balik', 'kembali');
+
+  await has('a@lid', './autoreply tambah p | q', 'tidak berwenang');
+  await has('adm@lid', './autoreply tambah halo | Hai juga!', 'membalas');
+  await has('b@lid', 'Halo', 'Hai juga!');
+
+  const tagged = { extendedTextMessage: { text: './warn @b', contextInfo: { mentionedJid: ['b@lid'] } } };
+  await has('adm@lid', '', '1/3', tagged);
+  await has('adm@lid', '', '2/3', tagged);
+  await has('adm@lid', '', 'dikeluarkan', tagged);
+  assert.deepStrictEqual(actions.pop(), ['remove', 'b@lid']);
+
+  const settings = [];
+  sock.groupSettingUpdate = async (jid, mode) => settings.push(mode);
+  await has('a@lid', './tutup', 'tidak berwenang');
+  await has('adm@lid', './tutup', 'ditutup');
+  await has('adm@lid', './buka 06:00', '06:00');
+  time = Date.parse('2026-02-01T23:01:00Z'); // 06:01 WIB
+  await handle.extras.tick(sock);
+  await handle.extras.tick(sock);
+  assert.deepStrictEqual(settings, ['announcement', 'not_announcement']);
+
+  Math.random = () => 0;
+  await has('a@lid', './kuis', 'Kuis');
+  await has('b@lid', 'Jakarta', 'Benar');
+  await has('a@lid', './skor', '@b : 1');
+  await has('a@lid', './tebakkata', 'Tebak Kata');
+  await has('a@lid', './nyerah', 'kucing');
+  await has('a@lid', './tod dare', 'Dare');
+
+  await has('a@lid', './rangkum on', 'tidak berwenang');
+  await has('a@lid', './rangkum', 'belum aktif');
+  await has('adm@lid', './rangkum on', 'aktif');
+  for (let i = 0; i < 5; i++) await say('b@lid', 'obrolan nomor ' + i);
+  await has('a@lid', './rangkum', 'obrolan nomor 4');
+  await has('adm@lid', './rangkum off', 'dihapus');
+  assert.strictEqual(store.get('rangkum:' + G, null), null);
+
+  await has('adm@lid', './goodbye set Dadah {nama}', 'aktif');
+  before = sent.length;
+  await handle.protection.onParticipants({ id: G, author: 'adm@lid', participants: [{ id: 'c@lid' }], action: 'remove' }, sock);
+  assert.strictEqual(sent[before].text, 'Dadah @c');
 
   await say('me', './oadmin on');
   assert.strictEqual((await say('a@lid', './ping')).length, 0);

@@ -1,19 +1,22 @@
 <div align="center">
 
-# 🤖 XGPT WhatsApp
+<img src="desktop/icon.png" width="140" alt="Logo XGPT">
 
-**Bot WhatsApp self-hosted yang berjalan langsung di HP Android atau PC Windows. Tanpa VPS, tanpa hosting.**
+# XGPT WhatsApp
+
+**Bot WhatsApp yang jalan di HP Android atau PC Windows kamu sendiri. Tanpa VPS, tanpa hosting.**
 
 [![Build](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/actions/workflows/build.yml/badge.svg)](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/actions/workflows/build.yml)
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
-### [⬇️ Unduh APK](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/releases)
+### [⬇️ Unduh APK / EXE](https://github.com/adelloakhmallatief-dot/Xgpt-Wa-bot/releases)
 
 </div>
 
 > [!IMPORTANT]
-> Proyek masih tahap awal. Pairing WhatsApp baru ditambahkan dan masih diuji. Gunakan nomor cadangan.
+> Fitur sudah lulus tes otomatis, tetapi **belum diuji penuh dengan WhatsApp asli**. Gunakan nomor cadangan.
 
 ## 📲 Cara pasang
 
@@ -42,29 +45,20 @@ File cadangan berisi akses ke WhatsApp kamu. Jangan bagikan file atau passwordny
 
 ## ✨ Fitur
 
-Semua fitur di bawah berstatus **uji coba**: lulus tes otomatis, tetapi belum diuji penuh dengan WhatsApp asli.
-
-| Command | Fungsi |
+| Kategori | Command |
 |---|---|
-| `./menu`, `./help`, `./ping`, `./info` | Command dasar |
-| `./ai <pesan>` | Tanya AI (OpenRouter) |
-| `./brat <kata>` | Stiker teks |
-| `./brat` + foto (atau balas foto) | Foto jadi stiker |
-| `./toimg` (balas stiker) | Stiker jadi gambar |
-| `./antispam on/off` | Hapus spam (5 pesan sama dalam 30 detik) dan keluarkan pelaku |
-| `./antikudeta on/off` | Pulihkan admin yang diturunkan tanpa izin |
-| `./kuxdeta @admin` | Tambah admin tepercaya (`hapus @admin` untuk mencabut) |
-| `./streak kirim/terima/pulihkan/photo` | Streak 🔥 |
-| `./streak pengingat` | Atur pengingat (default 20:30 dan 21:30 WIB) |
-| `./antilink on/off` | Hapus link dari yang bukan admin |
-| `./welcome on/off` | Sapa anggota masuk dan keluar |
-| `./welcome set <pesan>` | Pesan sambutan sendiri, bisa pakai `{nama}` dan `{grup}` (`reset` untuk bawaan) |
-| `./tagall <pesan>` | Tag semua anggota (admin) |
-| `./leaderboard` | Peringkat paling rajin jaga streak |
-| `./polling`, `./pilih`, `./dadu`, `./hitung`, `./ingatkan` | Alat dan hiburan |
-| `./oadmin on/off` | Mode khusus pemilik |
+| Umum | `./menu` `./help` `./ping` `./info` |
+| AI & stiker | `./ai` (ingat obrolan) `./brat` (teks, foto, video, GIF) `./qbrat` `./toimg` |
+| Streak 🔥 | `./streak` `./leaderboard` |
+| Penjaga grup | `./antispam` `./antilink` `./antikudeta` `./kuxdeta` `./warn` |
+| Kelola grup | `./welcome` `./goodbye` `./tutup` `./buka` `./tagall` `./rangkum` `./autoreply` |
+| Game | `./tebakkata` `./kuis` `./nyerah` `./skor` `./tod` `./dadu` |
+| Alat | `./afk` `./polling` `./pilih` `./hitung` `./ingatkan` |
+| Pemilik | `./oadmin` |
 
-Salah ketik (misalnya `./bear`) akan dibalas dengan saran command.
+Ketik `./help <command>` untuk cara pakainya. Salah ketik akan dibalas dengan saran.
+
+**Privasi `./rangkum`:** mati secara bawaan. Saat aktif, maksimal 100 chat teks terakhir disimpan di perangkat dan dikirim ke OpenRouter ketika diminta. `./rangkum off` menghapusnya. Ingatan `./ai` hanya disimpan sementara di memori.
 
 ### Banyak nomor
 - Maksimal 5 nomor. Session, mode pemilik, proteksi grup, dan streak terpisah per nomor.

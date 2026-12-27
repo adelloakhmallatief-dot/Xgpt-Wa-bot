@@ -14,7 +14,7 @@ let next = 0;
 function ask(job) {
   return new Promise((resolve, reject) => {
     const id = ++next;
-    const timer = setTimeout(() => { waiting.delete(id); reject(new Error('Pengolah gambar timeout')); }, 20000);
+    const timer = setTimeout(() => { waiting.delete(id); reject(new Error('Pengolah gambar timeout')); }, 90000);
     waiting.set(id, (res) => {
       clearTimeout(timer);
       if (res.ok) resolve(res); else reject(new Error(res.error));
