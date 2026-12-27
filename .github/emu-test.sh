@@ -12,7 +12,7 @@ xy=$(dump | python3 -c 'import re,sys; m=re.search(r"text=\"START\"[^>]*bounds=\
 adb shell input tap $xy
 for i in $(seq 1 20); do
   sleep 3
-  if dump | grep -q 'text="ONLINE"'; then
+  if dump | grep -q 'text="● ONLINE"'; then
     adb exec-out screencap -p > screens/2-online.png
     echo "MESIN ONLINE DI ANDROID"
     exit 0
