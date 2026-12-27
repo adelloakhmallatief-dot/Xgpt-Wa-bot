@@ -1,6 +1,6 @@
-**XGPT WhatsApp v1.1.0**
+**XGPT WhatsApp v1.1.1**
 
-Baru: logo baru, stiker bergerak (`./qbrat`, dan `./brat` dari video/GIF), game (`./tebakkata`, `./kuis`, `./tod`, `./dadu`), `./goodbye`, `./warn`, `./afk`, `./autoreply`, `./tutup`/`./buka` terjadwal, `./rangkum`, dan AI yang ingat obrolan.
+Perbaikan: emoji di stiker `./brat` dan `./qbrat` (Android) tidak lagi jadi siluet hitam.
 
 Android: file `.apk` (ekspor data dulu, hapus versi lama, lalu impor). Windows: file `-windows.exe`.
 

@@ -3,7 +3,6 @@ package id.xcoder.xgpt
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -104,7 +103,6 @@ class MediaBridge(private val context: Context) {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
             typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
-            maskFilter = BlurMaskFilter(1.5f, BlurMaskFilter.Blur.NORMAL)
         }
         var size = 160f
         var layout: StaticLayout
@@ -119,7 +117,9 @@ class MediaBridge(private val context: Context) {
         canvas.translate(26f, (512 - min(layout.height, 460)) / 2f)
         StaticLayout.Builder.obtain(text, 0, text.length, paint, 460)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL).build().draw(canvas)
-        return result
+        // Buram lewat perkecil lalu perbesar; BlurMaskFilter membuat emoji jadi siluet hitam.
+        val small = Bitmap.createScaledBitmap(result, 320, 320, true)
+        return Bitmap.createScaledBitmap(small, 512, 512, true)
     }
 
     /** Maksimal 24 frame dari 6 detik pertama. */
