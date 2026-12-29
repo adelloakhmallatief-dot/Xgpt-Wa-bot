@@ -1,6 +1,6 @@
-**XGPT WhatsApp v1.1.1**
+**Brankly WhatsApp v1.2.0**
 
-Perbaikan: emoji di stiker `./brat` dan `./qbrat` (Android) tidak lagi jadi siluet hitam.
+Nama baru: **Brankly** (sebelumnya XGPT). Fitur dan data tetap sama; cadangan lama `.xgpt` masih bisa diimpor.
 
 Android: file `.apk` (ekspor data dulu, hapus versi lama, lalu impor). Windows: file `-windows.exe`.
 

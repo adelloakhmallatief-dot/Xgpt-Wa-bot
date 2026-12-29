@@ -111,8 +111,8 @@ class MainActivity : Activity() {
         header.addView(ImageView(this).apply { setImageResource(R.drawable.ic_logo) }, dp(56), dp(56))
         val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         header.addView(titles)
-        text(titles, "XGPT WhatsApp", 22f).typeface = Typeface.DEFAULT_BOLD
-        text(titles, "v1.1.1 • bot di HP kamu", 13f, dim)
+        text(titles, "Brankly WhatsApp", 22f).typeface = Typeface.DEFAULT_BOLD
+        text(titles, "v1.2.0 • bot di HP kamu", 13f, dim)
 
         val control = card(root, null)
         status = text(control, "OFFLINE", 28f, green).apply { typeface = Typeface.DEFAULT_BOLD }
@@ -168,7 +168,7 @@ class MainActivity : Activity() {
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("application/octet-stream")
-                .putExtra(Intent.EXTRA_TITLE, "xgpt-cadangan.xgpt"), EXPORT)
+                .putExtra(Intent.EXTRA_TITLE, "brankly-cadangan.brankly"), EXPORT)
         }
         button(buttons, "Impor") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT)

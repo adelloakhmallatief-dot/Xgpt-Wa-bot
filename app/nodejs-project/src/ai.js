@@ -3,7 +3,7 @@ const URL_AI = 'https://openrouter.ai/api/v1/chat/completions';
 
 /** getConfig() meminta API key dari Android; key tidak pernah disimpan atau dicatat di sini. */
 function createAI({ getConfig, fetchFn = fetch }) {
-  return async function ask(prompt, history = [], system = 'Kamu XGPT, asisten ramah di WhatsApp. Jawab singkat dan jelas dalam bahasa pengguna.') {
+  return async function ask(prompt, history = [], system = 'Kamu Brankly, asisten ramah di WhatsApp. Jawab singkat dan jelas dalam bahasa pengguna.') {
     const { apiKey, model } = await getConfig();
     if (!apiKey) return 'API key OpenRouter belum diisi di dashboard.';
     const res = await fetchFn(URL_AI, {

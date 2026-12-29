@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="desktop/icon.png" width="140" alt="Logo XGPT">
+<img src="desktop/icon.png" width="140" alt="Logo Brankly">
 
-# XGPT WhatsApp
+# Brankly WhatsApp
 
 **Bot WhatsApp yang jalan di HP Android atau PC Windows kamu sendiri. Tanpa VPS, tanpa hosting.**
 
@@ -39,7 +39,7 @@ Mesin bot sama dengan versi Android, dan file cadangannya bisa saling dipakai.
 
 ## 💾 Cadangan data
 1. Tekan **EKSPOR DATA**, pilih lokasi, lalu buat password (minimal 8 karakter).
-2. Di HP baru atau setelah instal ulang, tekan **IMPOR DATA**, pilih file `.xgpt`, masukkan password, lalu **START**.
+2. Di HP baru atau setelah instal ulang, tekan **IMPOR DATA**, pilih file `.brankly` (cadangan lama `.xgpt` tetap bisa), masukkan password, lalu **START**.
 
 File cadangan berisi akses ke WhatsApp kamu. Jangan bagikan file atau passwordnya. Jangan jalankan session yang sama di dua HP sekaligus.
 

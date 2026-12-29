@@ -26,7 +26,7 @@ function create(dataDir, { apiKey, model }, password) {
 }
 
 function restore(file, dataDir, password) {
-  if (file.length < 49 || !file.subarray(0, 5).equals(MAGIC)) throw new Error('Bukan file cadangan XGPT');
+  if (file.length < 49 || !file.subarray(0, 5).equals(MAGIC)) throw new Error('Bukan file cadangan Brankly');
   let plain;
   try {
     const d = crypto.createDecipheriv('aes-256-gcm', keyOf(password, file.subarray(5, 21)), file.subarray(21, 33));

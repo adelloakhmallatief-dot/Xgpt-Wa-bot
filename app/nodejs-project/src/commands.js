@@ -35,7 +35,7 @@ const SECTIONS = {
   '🧰 ALAT': ['afk', 'polling', 'pilih', 'hitung', 'ingatkan'],
   '🔒 PEMILIK': ['oadmin'],
 };
-const MENU = '╭─「 🤖 *XGPT WhatsApp* 」\n│ Halo! Ini yang bisa aku bantu.\n╰────────────\n'
+const MENU = '╭─「 🤖 *Brankly WhatsApp* 」\n│ Halo! Ini yang bisa aku bantu.\n╰────────────\n'
   + Object.entries(SECTIONS).map(([title, names]) =>
     `\n╭─ *${title}*\n` + names.map((n) => `│ ./${n}`).join('\n') + '\n╰────').join('')
   + '\n\n💡 Cara pakai: ./help <command>';
@@ -147,7 +147,7 @@ function createMessageHandler({ store, log, media, ai, streaks, protection, grou
         case 'ping': return await reply('Pong 🏓');
         case 'info': {
           const minutes = Math.floor((now() - started) / 60000);
-          return await reply(`🤖 XGPT WhatsApp\nAktif: ${Math.floor(minutes / 60)} jam ${minutes % 60} menit\n`
+          return await reply(`🤖 Brankly WhatsApp\nAktif: ${Math.floor(minutes / 60)} jam ${minutes % 60} menit\n`
             + `Command dijalankan: ${store.get('commands', 0)}\nMode pemilik: ${store.get('ownerOnly', false) ? 'aktif' : 'mati'}`);
         }
         case 'oadmin': {

@@ -81,7 +81,7 @@ class EngineService : Service() {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val notification = Notification.Builder(this, CHANNEL)
-            .setContentTitle("XGPT WhatsApp berjalan")
+            .setContentTitle("Brankly WhatsApp berjalan")
             .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
             .setContentIntent(open)
             .setOngoing(true)

@@ -105,9 +105,9 @@ jobs:
             echo "v$VER sudah ada; naikkan versionName untuk rilis baru"
             exit 0
           fi
-          cp app/build/outputs/apk/debug/app-debug.apk "XGPT-WhatsApp-$VER.apk"
-          gh release create "v$VER" "XGPT-WhatsApp-$VER.apk" --target "$GITHUB_SHA" \
-            --title "XGPT WhatsApp $VER" --notes-file .github/RELEASE_NOTES.md
+          cp app/build/outputs/apk/debug/app-debug.apk "Brankly-WhatsApp-$VER.apk"
+          gh release create "v$VER" "Brankly-WhatsApp-$VER.apk" --target "$GITHUB_SHA" \
+            --title "Brankly WhatsApp $VER" --notes-file .github/RELEASE_NOTES.md
 
   windows:
     needs: build
@@ -130,7 +130,7 @@ jobs:
       - name: Tes aplikasi jadi
         timeout-minutes: 5
         run: |
-          XGPT_SMOKE=1 XGPT_SMOKE_OUT="$RUNNER_TEMP/smoke.txt" "./dist/win-unpacked/XGPT WhatsApp.exe"
+          XGPT_SMOKE=1 XGPT_SMOKE_OUT="$RUNNER_TEMP/smoke.txt" "./dist/win-unpacked/Brankly WhatsApp.exe"
           test -f "$RUNNER_TEMP/smoke.txt"
       - uses: actions/upload-artifact@v4
         with:

@@ -6,6 +6,8 @@ const path = require('path');
 const backup = require('./backup');
 
 const smoke = process.env.XGPT_SMOKE === '1';
+// Folder data tetap memakai nama lama agar sesi dan pengaturan tidak hilang.
+app.setPath('userData', path.join(app.getPath('appData'), 'XGPT WhatsApp'));
 if (smoke) app.setPath('userData', fs.mkdtempSync(path.join(require('os').tmpdir(), 'xgpt-')));
 const userData = app.getPath('userData');
 const dataDir = path.join(userData, 'data');
@@ -89,7 +91,7 @@ ipcMain.handle('settings', () => ({ hasKey: fs.existsSync(keyFile), model: model
 ipcMain.handle('save', (_e, { key, model }) => saveSettings(key.trim(), model.trim()));
 ipcMain.handle('export', async (_e, password) => {
   if (password.length < backup.MIN_PASSWORD) throw new Error(`Password minimal ${backup.MIN_PASSWORD} karakter`);
-  const { filePath } = await dialog.showSaveDialog(win, { defaultPath: 'xgpt-cadangan.xgpt' });
+  const { filePath } = await dialog.showSaveDialog(win, { defaultPath: 'brankly-cadangan.brankly' });
   if (!filePath) return null;
   await stop();
   fs.mkdirSync(dataDir, { recursive: true });
@@ -146,7 +148,7 @@ else {
     win.on('close', (e) => { if (!quitting && engine) { e.preventDefault(); win.hide(); } else app.quit(); });
     const icon = nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 32, height: 32 });
     tray = new Tray(icon);
-    tray.setToolTip('XGPT WhatsApp');
+    tray.setToolTip('Brankly WhatsApp');
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: 'Buka', click: show },
       { label: 'Keluar', click: () => app.quit() },

@@ -55,7 +55,7 @@ object Backup {
 
     /** Data lama hanya diganti bila file dan password benar. */
     fun restore(file: ByteArray, dataDir: File, password: String): Settings {
-        require(file.size > 33 && file.copyOfRange(0, 5).contentEquals(MAGIC)) { "Bukan file cadangan XGPT" }
+        require(file.size > 33 && file.copyOfRange(0, 5).contentEquals(MAGIC)) { "Bukan file cadangan Brankly" }
         val plain = try {
             cipher(Cipher.DECRYPT_MODE, password, file.copyOfRange(5, 21), file.copyOfRange(21, 33))
                 .doFinal(file, 33, file.size - 33)
